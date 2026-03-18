@@ -1,0 +1,3127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SERVICE SAFARI</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0d0d0d;color:#ffd700;font-family:'Press Start 2P',monospace;overflow:hidden;width:100vw;height:100vh;user-select:none}
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:#0d0d0d}
+::-webkit-scrollbar-thumb{background:#4a7c59;border:1px solid #1b3a27}
+input[type=range]{-webkit-appearance:none;appearance:none;background:#1b3a27;height:8px;outline:none;border:1px solid #4a7c59}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:16px;background:#ffd700;border:none;cursor:pointer}
+select{background:#1b3a27;color:#ffd700;border:1px solid #4a7c59;font-family:'Press Start 2P',monospace;font-size:7px;padding:4px;outline:none;cursor:pointer}
+button{background:#1b3a27;color:#ffd700;border:2px solid #4a7c59;font-family:'Press Start 2P',monospace;cursor:pointer;padding:6px 12px;font-size:8px}
+button:hover{background:#2a5a3a;border-color:#ffd700}
+button:active{background:#4a7c59}
+
+#start-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;gap:16px;padding:20px}
+.start-panel{background:#1b3a27;border:2px solid #4a7c59;padding:24px;max-width:820px;width:100%}
+.start-title{font-size:20px;text-align:center;margin-bottom:4px;color:#ffd700;letter-spacing:2px}
+.start-sub{font-size:8px;text-align:center;color:#4a7c59;margin-bottom:20px}
+.ctrl-section{margin-bottom:16px}
+.ctrl-label{font-size:8px;color:#ffd700;margin-bottom:8px;display:block}
+.ctrl-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.ctrl-row label{font-size:7px;min-width:140px;color:#aaa}
+.ctrl-row input[type=range]{flex:1;max-width:200px}
+.ctrl-row .val{font-size:8px;color:#00e5ff;min-width:24px;text-align:right}
+.radio-group{display:flex;gap:8px}
+.radio-group label{font-size:7px;color:#aaa;cursor:pointer;display:flex;align-items:center;gap:4px}
+.radio-group input{accent-color:#ffd700}
+.venue-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.venue-grid .vg-cell{display:flex;flex-direction:column;gap:2px}
+.venue-grid .vg-cell span{font-size:6px;color:#4a7c59}
+.btn-row{display:flex;gap:12px;justify-content:center;margin-top:16px}
+.btn-run{font-size:12px;padding:12px 32px;border-color:#ffd700;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 4px #ffd70044}50%{box-shadow:0 0 16px #ffd70088}}
+.btn-rand{font-size:8px}
+
+#sim-screen{display:none;height:100vh;flex-direction:column}
+#dashboard{background:#1b3a27;border-bottom:2px solid #4a7c59;display:flex;padding:6px 10px;gap:10px;flex-shrink:0}
+.dash-col{display:flex;flex-direction:column;gap:4px}
+.dash-col-sentiment{min-width:220px}
+.dash-col-status{min-width:180px}
+.dash-col-quotes{flex:1;min-width:0}
+.dash-col-insight{min-width:240px;max-width:280px}
+.dash-label{font-size:6px;color:#ffd700;margin-bottom:2px}
+#dash-best,#dash-worst{font-size:7px;white-space:nowrap}
+#dash-best{color:#4caf50}
+#dash-worst{color:#e53935}
+.dash-sentiment-bars{display:flex;flex-direction:column;gap:3px}
+.dsb-row{display:flex;align-items:center;gap:4px;font-size:6px}
+.dsb-label{width:62px;color:#aaa}
+.dsb-track{flex:1;height:6px;background:#0d0d0d;border:1px solid #333}
+.dsb-fill{height:100%}
+.dsb-val{width:28px;text-align:right;color:#aaa}
+#dash-avg{font-size:9px;margin-top:2px}
+#dash-quotes{overflow-y:auto;max-height:76px;font-size:6px;color:#aaa;line-height:1.5;scrollbar-width:thin}
+#dash-quotes .dq-line{padding:1px 0;border-bottom:1px solid #0d0d0d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dash-quotes .dq-venue{color:#4a7c59}
+#dash-quotes .dq-text{color:#00e5ff}
+#dash-insight-cards{display:flex;flex-direction:column;gap:3px;overflow-y:auto;max-height:76px}
+.dash-icard{font-size:6px;padding:3px 4px;border-left:2px solid #ffd700;background:#0d0d0d;color:#aaa;line-height:1.3}
+.dash-icard .dic-type{color:#ffd700}
+#grid-container{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:3px;padding:3px;flex:1;min-height:0}
+.cell{background:#0d0d0d;border:1px solid #4a7c59;display:flex;flex-direction:column;cursor:pointer;overflow:hidden;position:relative}
+.cell:hover{border-color:#ffd700}
+.cell-hdr{height:22px;display:flex;align-items:center;justify-content:space-between;padding:0 6px;background:#1b3a27;font-size:6px;flex-shrink:0;border-bottom:1px solid #4a7c59}
+.cell-hdr .ch-name{color:#ffd700;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell-hdr .ch-mood{color:#4caf50}
+.cell-hdr .ch-count{color:#aaa}
+.cell-hdr .ch-spark{display:flex;align-items:center}
+.cell>.cell-canvas{display:block;width:100%;flex:1;min-height:0}
+.ch-spark canvas{flex:none}
+
+#detail-screen{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:#0d0d0d;z-index:100;flex-direction:column}
+#detail-header{height:32px;background:#1b3a27;border-bottom:2px solid #4a7c59;display:flex;align-items:center;padding:0 12px;gap:16px;flex-shrink:0}
+#detail-header .dh-back{font-size:8px;cursor:pointer;color:#ffd700}
+#detail-header .dh-name{font-size:10px;color:#ffd700}
+#detail-header .dh-mood{font-size:8px;color:#4caf50;margin-left:auto}
+#detail-body{display:flex;flex:1;min-height:0}
+#detail-canvas-wrap{flex:1;position:relative;min-width:0}
+#detail-canvas{display:block;width:100%;height:100%;cursor:grab}
+#agent-card{display:none;position:absolute;background:#1b3a27;border:2px solid #ffd700;padding:10px;font-size:7px;width:240px;z-index:10;pointer-events:none}
+#agent-card .ac-name{color:#ffd700;font-size:8px;margin-bottom:6px}
+#agent-card .ac-type{color:#4a7c59;margin-bottom:4px}
+#agent-card .ac-mood{margin-bottom:4px}
+#agent-card .ac-need{color:#00e5ff;margin-bottom:6px;font-style:italic}
+#agent-card .ac-dialogue{color:#aaa;line-height:1.6}
+#detail-right{width:280px;background:#0d0d0d;border-left:2px solid #4a7c59;display:flex;flex-direction:column;flex-shrink:0;overflow:hidden}
+.dr-section{padding:8px;border-bottom:1px solid #4a7c59}
+.dr-title{font-size:7px;color:#ffd700;margin-bottom:6px}
+.dr-bars{display:flex;flex-direction:column;gap:4px}
+.dr-bar-row{display:flex;align-items:center;gap:4px;font-size:6px}
+.dr-bar-label{width:70px;color:#aaa}
+.dr-bar-track{flex:1;height:8px;background:#0d0d0d;border:1px solid #333}
+.dr-bar-fill{height:100%;transition:width .3s}
+.dr-bar-val{width:30px;text-align:right;color:#aaa}
+#detail-dialogue{flex:1;overflow-y:auto;padding:8px;min-height:0}
+#detail-dialogue .dd-line{font-size:6px;color:#aaa;margin-bottom:4px;line-height:1.5;padding:2px 0;border-bottom:1px solid #1a1a1a}
+#detail-insights-log{max-height:120px;overflow-y:auto;padding:8px}
+.insight-card{font-size:6px;padding:4px;margin-bottom:4px;border-left:3px solid #ffd700;background:#1a2a1a;color:#aaa;line-height:1.4}
+.insight-card .ic-type{color:#ffd700}
+#detail-bottom{height:52px;background:#1b3a27;border-top:2px solid #4a7c59;display:flex;align-items:center;padding:0 12px;gap:16px;flex-shrink:0}
+#detail-bottom label{font-size:6px;color:#aaa}
+#detail-bottom input[type=range]{width:80px}
+#detail-bottom .db-val{font-size:7px;color:#00e5ff;width:16px}
+.db-sliders{display:flex;align-items:center;gap:10px}
+.db-events{display:flex;gap:6px;margin-left:auto}
+.db-events button{font-size:6px;padding:4px 8px}
+.btn-end{background:#4a1a1a;color:#e53935;border:2px solid #e53935;font-size:7px;padding:4px 10px;margin-top:4px}
+.btn-end:hover{background:#6a2a2a;border-color:#ff5252}
+#report-screen{display:none;height:100vh;overflow-y:auto;background:#0d0d0d;padding:20px 10px}
+.report-wrap{max-width:920px;margin:0 auto}
+.report-header{text-align:center;margin-bottom:24px;border:2px solid #4a7c59;padding:20px;background:#1b3a27}
+.report-title{font-size:18px;color:#ffd700;letter-spacing:2px;margin-bottom:6px}
+.report-sub{font-size:8px;color:#4a7c59;margin-bottom:12px}
+.report-stats{display:flex;justify-content:center;gap:24px;font-size:7px;color:#aaa}
+.report-stats span{color:#00e5ff}
+.report-section{border:2px solid #4a7c59;margin-bottom:16px;background:#1b3a27}
+.report-section-title{font-size:10px;color:#ffd700;padding:8px 12px;border-bottom:1px solid #4a7c59;background:#0d1f14}
+.report-section-body{padding:12px}
+.exec-grid{display:flex;gap:20px;flex-wrap:wrap}
+.exec-mood{font-size:24px;color:#00e5ff;text-align:center;min-width:120px}
+.exec-mood small{display:block;font-size:7px;color:#aaa;margin-top:4px}
+.exec-bars{flex:1;min-width:200px}
+.exec-bar-row{display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:6px}
+.exec-bar-label{min-width:80px}
+.exec-bar-track{flex:1;height:10px;background:#0d0d0d;border:1px solid #333}
+.exec-bar-fill{height:100%}
+.exec-bar-val{min-width:32px;text-align:right;color:#aaa}
+.exec-bestworst{font-size:7px;color:#aaa;margin-top:8px;min-width:180px}
+.exec-bestworst div{margin-bottom:4px}
+.exec-bestworst span{color:#ffd700}
+.venue-rank-table{width:100%}
+.venue-rank-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #0d0d0d;font-size:7px}
+.vr-rank{min-width:20px;color:#4a7c59}
+.vr-name{min-width:140px;color:#ffd700}
+.vr-mood{min-width:32px;color:#00e5ff}
+.vr-bar{flex:1;height:8px;background:#0d0d0d;border:1px solid #333}
+.vr-bar-fill{height:100%}
+.vr-trend{min-width:20px;text-align:center}
+.vr-frus{min-width:50px;text-align:right;color:#aaa}
+.insight-summary{display:flex;gap:12px;flex-wrap:wrap}
+.insight-type-card{border:1px solid #333;padding:8px 12px;min-width:120px;background:#0d1f14}
+.itc-type{font-size:8px;color:#ffd700;margin-bottom:4px}
+.itc-count{font-size:16px;color:#e53935;margin-bottom:4px}
+.itc-venues{font-size:6px;color:#aaa;line-height:1.5}
+.venue-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.venue-card{border:1px solid #4a7c59;background:#0d1f14;padding:10px}
+.vc-name{font-size:8px;color:#ffd700;margin-bottom:6px}
+.vc-mood-val{font-size:14px;color:#00e5ff;float:right}
+.vc-bars{margin:6px 0}
+.vc-bar-row{display:flex;align-items:center;gap:4px;margin-bottom:2px;font-size:5px}
+.vc-bar-label{min-width:60px}
+.vc-bar-track{flex:1;height:6px;background:#0d0d0d}
+.vc-bar-fill{height:100%}
+.vc-bar-val{min-width:26px;text-align:right;color:#aaa}
+.vc-archetypes{font-size:5px;color:#aaa;margin:6px 0;line-height:1.6}
+.vc-archetypes span{color:#00e5ff}
+.vc-insights{font-size:5px;color:#aaa;margin:4px 0;line-height:1.5}
+.vc-insights .ic-type{color:#e53935}
+.vc-quotes{font-size:5px;color:#4a7c59;font-style:italic;line-height:1.5;margin-top:4px}
+.rec-cards{display:flex;flex-direction:column;gap:8px}
+.rec-card{border-left:3px solid #4a7c59;padding:8px 12px;background:#0d1f14;font-size:7px;color:#aaa;line-height:1.6}
+.rec-card .rec-venue{color:#ffd700}
+.rec-card .rec-action{color:#00e5ff}
+.btn-new-sim{display:block;margin:24px auto;padding:12px 32px;font-size:10px;background:#1b3a27;color:#ffd700;border:2px solid #ffd700;cursor:pointer}
+.btn-new-sim:hover{background:#2a5a3a}
+</style>
+</head>
+<body>
+
+<div id="start-screen">
+<div class="start-panel">
+<div class="start-title">SERVICE SAFARI</div>
+<div class="start-sub">12-VENUE LIVE SERVICE SIMULATION</div>
+
+<div class="ctrl-section">
+<span class="ctrl-label">AGENTS PER VENUE</span>
+<div class="ctrl-row">
+<div class="radio-group">
+<label><input type="radio" name="agentCount" value="50"> 50</label>
+<label><input type="radio" name="agentCount" value="100" checked> 100</label>
+<label><input type="radio" name="agentCount" value="200"> 200</label>
+</div>
+</div>
+</div>
+
+<div class="ctrl-section">
+<span class="ctrl-label">GLOBAL PARAMETERS</span>
+<div class="ctrl-row"><label>CROWD LEVEL</label><input type="range" id="sl-crowd" min="1" max="10" value="5"><span class="val" id="v-crowd">5</span></div>
+<div class="ctrl-row"><label>STAFF RATIO</label><input type="range" id="sl-staff" min="1" max="10" value="5"><span class="val" id="v-staff">5</span></div>
+<div class="ctrl-row"><label>SIGNAGE QUALITY</label><input type="range" id="sl-sign" min="1" max="10" value="5"><span class="val" id="v-sign">5</span></div>
+</div>
+
+<div class="ctrl-section">
+<span class="ctrl-label">VENUE ASSIGNMENTS</span>
+<div class="btn-row" style="justify-content:flex-start;margin-top:0;margin-bottom:8px"><button class="btn-rand" onclick="App.randomiseVenues()">RANDOMISE ALL</button></div>
+<div class="venue-grid" id="venue-grid"></div>
+</div>
+
+<div class="btn-row">
+<button class="btn-run" onclick="App.start()">RUN SIMULATION</button>
+</div>
+</div>
+</div>
+
+<div id="sim-screen">
+<div id="dashboard">
+<div class="dash-col dash-col-sentiment">
+<div class="dash-label">OVERALL SENTIMENT</div>
+<div class="dash-sentiment-bars">
+<div class="dsb-row"><span class="dsb-label" style="color:#e53935">FRUSTRATED</span><div class="dsb-track"><div class="dsb-fill" id="gbar-frus" style="background:#e53935;width:0"></div></div><span class="dsb-val" id="gbv-frus">0%</span></div>
+<div class="dsb-row"><span class="dsb-label" style="color:#ffd700">NEUTRAL</span><div class="dsb-track"><div class="dsb-fill" id="gbar-neut" style="background:#ffd700;width:0"></div></div><span class="dsb-val" id="gbv-neut">0%</span></div>
+<div class="dsb-row"><span class="dsb-label" style="color:#4caf50">SATISFIED</span><div class="dsb-track"><div class="dsb-fill" id="gbar-sat" style="background:#4caf50;width:0"></div></div><span class="dsb-val" id="gbv-sat">0%</span></div>
+<div class="dsb-row"><span class="dsb-label" style="color:#00e5ff">DELIGHTED</span><div class="dsb-track"><div class="dsb-fill" id="gbar-del" style="background:#00e5ff;width:0"></div></div><span class="dsb-val" id="gbv-del">0%</span></div>
+</div>
+</div>
+<div class="dash-col dash-col-status">
+<div class="dash-label">STATUS</div>
+<div id="dash-avg">AVG: 5.0</div>
+<div id="dash-best">BEST: ---</div>
+<div id="dash-worst">WORST: ---</div>
+<div id="dash-agents" style="font-size:6px;color:#aaa;margin-top:2px">1200 AGENTS ACTIVE</div>
+<button class="btn-end" onclick="App.endSimulation()">END SIM</button>
+</div>
+<div class="dash-col dash-col-quotes">
+<div class="dash-label">LIVE FEED</div>
+<div id="dash-quotes"></div>
+</div>
+<div class="dash-col dash-col-insight">
+<div class="dash-label">INSIGHTS</div>
+<div id="dash-insight-cards"></div>
+</div>
+</div>
+<div id="grid-container"></div>
+</div>
+
+<div id="detail-screen">
+<div id="detail-header">
+<span class="dh-back" onclick="App.closeDetail()">[ESC] BACK</span>
+<span class="dh-name" id="dh-name"></span>
+<span class="dh-mood" id="dh-mood"></span>
+</div>
+<div id="detail-body">
+<div id="detail-canvas-wrap">
+<canvas id="detail-canvas"></canvas>
+<div id="agent-card">
+<div class="ac-name"></div>
+<div class="ac-type"></div>
+<div class="ac-mood"></div>
+<div class="ac-need"></div>
+<div class="ac-dialogue"></div>
+</div>
+</div>
+<div id="detail-right">
+<div class="dr-section">
+<div class="dr-title">MOOD BREAKDOWN</div>
+<div class="dr-bars" id="dr-bars">
+<div class="dr-bar-row"><span class="dr-bar-label" style="color:#e53935">FRUSTRATED</span><div class="dr-bar-track"><div class="dr-bar-fill" id="bar-frus" style="background:#e53935;width:0"></div></div><span class="dr-bar-val" id="bv-frus">0%</span></div>
+<div class="dr-bar-row"><span class="dr-bar-label" style="color:#ffd700">NEUTRAL</span><div class="dr-bar-track"><div class="dr-bar-fill" id="bar-neut" style="background:#ffd700;width:0"></div></div><span class="dr-bar-val" id="bv-neut">0%</span></div>
+<div class="dr-bar-row"><span class="dr-bar-label" style="color:#4caf50">SATISFIED</span><div class="dr-bar-track"><div class="dr-bar-fill" id="bar-sat" style="background:#4caf50;width:0"></div></div><span class="dr-bar-val" id="bv-sat">0%</span></div>
+<div class="dr-bar-row"><span class="dr-bar-label" style="color:#00e5ff">DELIGHTED</span><div class="dr-bar-track"><div class="dr-bar-fill" id="bar-del" style="background:#00e5ff;width:0"></div></div><span class="dr-bar-val" id="bv-del">0%</span></div>
+</div>
+</div>
+<div class="dr-section" style="flex:1;display:flex;flex-direction:column;min-height:0">
+<div class="dr-title">DIALOGUE FEED</div>
+<div id="detail-dialogue"></div>
+</div>
+<div class="dr-section">
+<div class="dr-title">INSIGHTS</div>
+<div id="detail-insights-log"></div>
+</div>
+</div>
+</div>
+<div id="detail-bottom">
+<div class="db-sliders">
+<label>CROWD</label><input type="range" min="1" max="10" value="5" id="ds-crowd"><span class="db-val" id="dv-crowd">5</span>
+<label>STAFF</label><input type="range" min="1" max="10" value="5" id="ds-staff"><span class="db-val" id="dv-staff">5</span>
+<label>SIGN</label><input type="range" min="1" max="10" value="5" id="ds-sign"><span class="db-val" id="dv-sign">5</span>
+</div>
+<div class="db-events">
+<button onclick="App.triggerEvent('queueSpike')">QUEUE SPIKE</button>
+<button onclick="App.triggerEvent('rudeStaff')">RUDE STAFF</button>
+<button onclick="App.triggerEvent('surpriseDelight')">SURPRISE DELIGHT</button>
+<button onclick="App.triggerEvent('systemOutage')">SYSTEM OUTAGE</button>
+<button onclick="App.triggerEvent('emergencyDrill')">EMERGENCY DRILL</button>
+</div>
+</div>
+</div>
+
+<div id="report-screen">
+<div class="report-wrap">
+<div class="report-header">
+<div class="report-title">SERVICE SAFARI — SIMULATION REPORT</div>
+<div class="report-sub">FINAL ANALYSIS</div>
+<div class="report-stats" id="report-stats"></div>
+</div>
+<div class="report-section"><div class="report-section-title">EXECUTIVE SUMMARY</div><div class="report-section-body" id="report-exec"></div></div>
+<div class="report-section"><div class="report-section-title">VENUE RANKINGS</div><div class="report-section-body" id="report-rankings"></div></div>
+<div class="report-section"><div class="report-section-title">KEY INSIGHTS</div><div class="report-section-body" id="report-insights"></div></div>
+<div class="report-section"><div class="report-section-title">PER-VENUE BREAKDOWN</div><div class="report-section-body" id="report-venues"></div></div>
+<div class="report-section"><div class="report-section-title">RECOMMENDATIONS</div><div class="report-section-body" id="report-recs"></div></div>
+<button class="btn-new-sim" onclick="location.reload()">NEW SIMULATION</button>
+</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// CONFIGURATION
+// ═══════════════════════════════════════════════════
+const TICK_MS = 100;
+const INSIGHT_INTERVAL = 15;
+const SPARKLINE_LEN = 60;
+const CONTAGION_RADIUS = 0.12;
+const NAMES = ['Alex','Sam','Jordan','Casey','Morgan','Riley','Quinn','Avery','Taylor','Drew','Blake','Sage','Robin','Cameron','Dakota','Emery','Finley','Harper','Kai','Lane','Marley','Noel','Oakley','Parker','Reese','Skyler','Tatum','Wren','Arden','Blair','Charlie','Devon','Eden','Frankie','Gray','Hayden','Indigo','Jesse','Kerry','Lee','Micah','Nico','Ori','Peyton','Remy','Shay','Toby','Ash','Brin','Cleo','Dana','Ellis','Fern','Glenn','Holly','Ira','Jade','Kit','Lux','Mars','Nova'];
+
+const VENUE_KEYS = ['museum','hospital','airport','retail','themePark','hotel','council','trainStation','university','restaurant','bank','sportsArena'];
+
+// ═══════════════════════════════════════════════════
+// VENUE DATA
+// ═══════════════════════════════════════════════════
+const VENUES = {
+museum:{name:'Museum',zones:[
+['entrance','Entrance',0,0.78,0.25,0.22,'#d4c5a9'],
+['info','Info Desk',0.25,0.78,0.25,0.22,'#c9b896'],
+['galleryA','Gallery A',0,0,0.5,0.40,'#8a8278'],
+['galleryB','Gallery B',0,0.40,0.5,0.38,'#b8a09a'],
+['sculpture','Sculpture',0.5,0,0.25,0.50,'#7a8a8f'],
+['cafe','Cafe',0.75,0,0.25,0.40,'#8a9a7a'],
+['giftshop','Gift Shop',0.5,0.50,0.25,0.28,'#c4b08a'],
+['exhibit','Special Exhibit',0.75,0.40,0.25,0.60,'#9a7a8a']],
+archetypes:[['Art Enthusiast',8,5,0.7],['Tourist',5,6,1.2],['Student',6,8,1.0],['Family Visitor',4,4,0.8],['Researcher',9,7,0.5]],
+dialogues:{enter:['{name} checks the floor map.','{name} gazes at the grand entrance.'],explore:['{name} admires the paintings in {zone}.','{name} reads a plaque carefully.'],queue:['{name}: This ticket line is absurd.','{name} waits, tapping foot.'],frustrated:['{name}: Can\'t see through this crowd!','{name}: Where are the labels?'],satisfied:['{name}: What a wonderful exhibition!','{name}: This sculpture is breathtaking.'],exit:['{name} heads to the exit, smiling.','{name} picks up a brochure on the way out.']},
+needs:['wants to see the Impressionists','looking for the gift shop','needs the restroom','wants a quiet gallery','hunting for the special exhibit']},
+
+hospital:{name:'Hospital',zones:[
+['reception','Reception',0,0,0.35,0.25,'#b8c4ca'],
+['waiting','Waiting Room',0,0.25,0.35,0.35,'#a0b8c8'],
+['emergency','Emergency',0.35,0,0.35,0.30,'#c49a9a'],
+['wardA','Ward A',0,0.60,0.5,0.40,'#9ab0c0'],
+['wardB','Ward B',0.5,0.60,0.5,0.40,'#9abaa8'],
+['pharmacy','Pharmacy',0.70,0,0.30,0.30,'#8a9aaa'],
+['cafeteria','Cafeteria',0.35,0.30,0.35,0.30,'#c0b0a0'],
+['radiology','Radiology',0.70,0.30,0.30,0.30,'#a0a0c0']],
+archetypes:[['Patient',4,5,0.6],['Visitor',5,6,1.0],['Anxious Relative',3,4,1.3],['Elderly Patient',6,3,0.4],['Parent w/ Child',4,5,0.8]],
+dialogues:{enter:['{name} approaches reception nervously.','{name} checks the appointment board.'],explore:['{name} follows signs to {zone}.','{name} looks for directions.'],queue:['{name}: I\'ve been waiting an hour!','{name} shifts in the plastic chair.'],frustrated:['{name}: Nobody will tell me anything!','{name}: This place is a maze.'],satisfied:['{name}: The nurse was so kind.','{name}: Finally, some answers.'],exit:['{name} leaves with a prescription.','{name} walks out, relieved.']},
+needs:['worried about test results','trying to find Ward B','needs wheelchair access','wants to see a specialist','looking for the pharmacy']},
+
+airport:{name:'Airport',zones:[
+['checkin','Check-In',0,0,0.30,0.30,'#a0a0a0'],
+['security','Security',0.30,0,0.30,0.30,'#b09080'],
+['lounge','Dep. Lounge',0,0.30,0.40,0.35,'#8a9098'],
+['gates','Gate Area',0.60,0,0.40,0.50,'#7890a0'],
+['baggage','Baggage Claim',0,0.65,0.35,0.35,'#b0b8c0'],
+['arrivals','Arrivals',0.35,0.65,0.30,0.35,'#8088a0'],
+['dutyfree','Duty Free',0.40,0.30,0.25,0.35,'#c0a0a0'],
+['foodcourt','Food Court',0.65,0.50,0.35,0.50,'#b8a888']],
+archetypes:[['Business Traveler',3,9,1.5],['Family Traveler',5,5,0.7],['First-Timer',7,4,0.8],['Frequent Flyer',6,9,1.3],['Anxious Flyer',2,5,1.1]],
+dialogues:{enter:['{name} checks the departure board.','{name} drags luggage through the entrance.'],explore:['{name} searches for gate in {zone}.','{name} scans the monitors.'],queue:['{name}: This security line is insane.','{name} shuffles forward in line.'],frustrated:['{name}: If I miss my flight!','{name}: Nobody speaks my language here.'],satisfied:['{name}: Lounge access, finally.','{name}: Boarding on time, nice.'],exit:['{name} boards the aircraft.','{name} exits through arrivals.']},
+needs:['needs to find the right gate','looking for a power outlet','wants lounge access','has a tight connection','needs to find lost luggage']},
+
+retail:{name:'Retail Store',zones:[
+['entrance','Entrance',0,0.80,0.30,0.20,'#c8b898'],
+['clothing','Clothing',0,0,0.40,0.40,'#8098b0'],
+['electronics','Electronics',0.40,0,0.30,0.40,'#9888a8'],
+['homegoods','Home Goods',0.70,0,0.30,0.50,'#90a888'],
+['checkout','Checkout',0.30,0.80,0.40,0.20,'#b0a8a0'],
+['fitting','Fitting Rooms',0,0.40,0.30,0.40,'#80a0a0'],
+['service','Cust. Service',0.70,0.50,0.30,0.50,'#b8a070']],
+archetypes:[['Bargain Hunter',4,6,1.3],['Browser',8,5,0.7],['Loyal Customer',7,6,1.0],['Impatient Shopper',2,7,1.5],['Parent w/ Kids',3,4,0.8]],
+dialogues:{enter:['{name} grabs a basket.','{name} checks the sale signs.'],explore:['{name} browses {zone}.','{name} picks up an item, puts it back.'],queue:['{name}: Only two registers open?!','{name} waits in the checkout line.'],frustrated:['{name}: Nothing in my size!','{name}: Where is the staff?'],satisfied:['{name}: Great deal on this!','{name}: Love the selection here.'],exit:['{name} leaves with bags.','{name} heads out empty-handed.']},
+needs:['looking for a specific brand','wants to return an item','needs a gift idea','hunting for clearance deals','needs help with sizing']},
+
+themePark:{name:'Theme Park',zones:[
+['maingate','Main Gate',0.35,0.80,0.30,0.20,'#90b870'],
+['coaster','Roller Coaster',0,0,0.35,0.40,'#c07060'],
+['waterride','Water Ride',0.35,0,0.30,0.40,'#60a8b0'],
+['foodcourt','Food Court',0.65,0,0.35,0.35,'#c8a060'],
+['giftshop','Gift Shop',0,0.80,0.35,0.20,'#70a868'],
+['kidszone','Kids Zone',0,0.40,0.35,0.40,'#8870a0'],
+['showstage','Show Stage',0.35,0.40,0.30,0.40,'#b07098'],
+['arcade','Arcade',0.65,0.35,0.35,0.45,'#6088b0']],
+archetypes:[['Thrill Seeker',3,7,1.5],['Family Group',6,4,0.7],['Teenager',4,9,1.4],['Senior Visitor',8,3,0.5],['Birthday Kid',5,5,1.2]],
+dialogues:{enter:['{name} rushes through the gates!','{name} grabs a park map.'],explore:['{name} runs toward {zone}.','{name} looks at the ride times.'],queue:['{name}: 90 minutes for one ride?!','{name} waits, bouncing with excitement.'],frustrated:['{name}: Everything is too expensive!','{name}: This queue hasn\'t moved.'],satisfied:['{name}: Best ride ever!','{name}: That show was amazing!'],exit:['{name} leaves, exhausted but happy.','{name} buys a souvenir on the way out.']},
+needs:['wants to ride the coaster','looking for character meet','needs shade and water','wants to see the show','hunting for the gift shop']},
+
+hotel:{name:'Hotel',zones:[
+['lobby','Lobby',0,0,0.40,0.35,'#c8b890'],
+['frontdesk','Front Desk',0.40,0,0.30,0.25,'#b0a080'],
+['restaurant','Restaurant',0,0.35,0.40,0.35,'#9a8068'],
+['pool','Pool Area',0.70,0,0.30,0.50,'#70a8a8'],
+['conference','Conference Rm',0,0.70,0.50,0.30,'#6878a0'],
+['elevator','Elevator Hall',0.40,0.25,0.30,0.25,'#a8a098'],
+['bar','Bar',0.40,0.50,0.30,0.25,'#a07078'],
+['spa','Spa',0.50,0.75,0.50,0.25,'#9088a0']],
+archetypes:[['Business Guest',3,9,1.3],['Tourist',6,5,1.0],['Honeymooner',8,6,0.7],['Conference Attendee',4,8,1.2],['VIP Guest',2,7,1.1]],
+dialogues:{enter:['{name} approaches the front desk.','{name} rolls luggage into the lobby.'],explore:['{name} explores {zone}.','{name} checks the amenities.'],queue:['{name}: Check-in is taking forever.','{name} waits with luggage.'],frustrated:['{name}: The room isn\'t ready?!','{name}: No hot water, seriously?'],satisfied:['{name}: Beautiful room.','{name}: The pool is perfect.'],exit:['{name} checks out smoothly.','{name} tips the bellhop.']},
+needs:['wants an early check-in','looking for the gym','needs extra towels','wants a room upgrade','looking for the business center']},
+
+council:{name:'Council Office',zones:[
+['reception','Reception',0,0,0.40,0.30,'#b8b0a0'],
+['waiting','Waiting Area',0,0.30,0.40,0.40,'#a8a090'],
+['counters','Service Counters',0.40,0,0.60,0.35,'#8898a8'],
+['manager','Manager Office',0.40,0.35,0.30,0.30,'#909880'],
+['documents','Doc Collection',0.70,0.35,0.30,0.30,'#a8a888'],
+['infoboard','Info Board',0,0.70,0.35,0.30,'#808898'],
+['selfserve','Self-Service',0.35,0.70,0.35,0.30,'#8a9880'],
+['exit','Exit Hall',0.70,0.65,0.30,0.35,'#a8a8a8']],
+archetypes:[['First-Timer',6,4,0.8],['Regular Visitor',7,6,1.0],['Frustrated Citizen',2,5,1.3],['Elderly Resident',8,2,0.4],['Non-Native Speaker',5,4,0.7]],
+dialogues:{enter:['{name} takes a number.','{name} reads the notice board.'],explore:['{name} looks for the right counter in {zone}.','{name} checks the form requirements.'],queue:['{name}: I\'ve been here two hours!','{name} stares at the number display.'],frustrated:['{name}: Wrong form, again!','{name}: Nobody can help me.'],satisfied:['{name}: Finally sorted!','{name}: That clerk was helpful.'],exit:['{name} leaves with documents.','{name} walks out, relieved.']},
+needs:['needs to renew a permit','filing a complaint','paying a fine','requesting a certificate','updating address records']},
+
+trainStation:{name:'Train Station',zones:[
+['tickethall','Ticket Hall',0,0,0.40,0.35,'#989898'],
+['platform1','Platform 1',0,0.35,0.50,0.30,'#888888'],
+['platform2','Platform 2',0,0.65,0.50,0.35,'#a89878'],
+['waitroom','Waiting Room',0.40,0,0.30,0.35,'#907858'],
+['coffee','Coffee Shop',0.70,0,0.30,0.30,'#8890a0'],
+['infopoint','Info Point',0.50,0.35,0.20,0.30,'#a09888'],
+['passage','Main Passage',0.50,0.65,0.50,0.35,'#787878'],
+['shops','Station Shops',0.70,0.30,0.30,0.35,'#a88068']],
+archetypes:[['Commuter',3,8,1.5],['Tourist',6,4,0.8],['Student',5,9,1.2],['Late Runner',1,6,2.0],['Family Traveler',6,5,0.7]],
+dialogues:{enter:['{name} checks the departures board.','{name} rushes in.'],explore:['{name} looks for platform info in {zone}.','{name} checks the timetable.'],queue:['{name}: The ticket machine is broken!','{name} waits at the counter.'],frustrated:['{name}: Delayed AGAIN?!','{name}: Wrong platform, great.'],satisfied:['{name}: Train is on time!','{name}: Nice coffee while waiting.'],exit:['{name} boards the train.','{name} exits through the barriers.']},
+needs:['needs the right platform','looking for the loo','wants a coffee','running for a connection','needs to buy a ticket']},
+
+university:{name:'University Campus',zones:[
+['mainhall','Main Hall',0,0,0.35,0.35,'#a8a898'],
+['lectureA','Lecture Room A',0.35,0,0.35,0.35,'#909098'],
+['library','Library',0.70,0,0.30,0.45,'#98886a'],
+['cafeteria','Cafeteria',0,0.35,0.35,0.30,'#a09070'],
+['admin','Admin Office',0.35,0.35,0.35,0.30,'#8898a0'],
+['lounge','Student Lounge',0,0.65,0.40,0.35,'#9080a0'],
+['lab','Computer Lab',0.70,0.45,0.30,0.30,'#7888a8'],
+['quad','Quad',0.40,0.65,0.60,0.35,'#80a078']],
+archetypes:[['Freshman',5,7,1.0],['Senior Student',7,9,1.1],['Professor',8,6,0.8],['Parent Visitor',6,4,0.7],['International Student',5,5,0.9]],
+dialogues:{enter:['{name} checks the campus map.','{name} walks across the quad.'],explore:['{name} looks for a seat in {zone}.','{name} checks the bulletin board.'],queue:['{name}: Enrollment line is massive.','{name} waits for the printer.'],frustrated:['{name}: Class is full?!','{name}: The WiFi is down again.'],satisfied:['{name}: Great lecture today.','{name}: Love this library.'],exit:['{name} heads home.','{name} catches the campus shuttle.']},
+needs:['needs to find the registrar','looking for a study room','wants coffee','has an assignment due','looking for a professor']},
+
+restaurant:{name:'Restaurant',zones:[
+['entrance','Entrance',0.40,0.80,0.20,0.20,'#a8a098'],
+['hoststand','Host Stand',0.40,0.60,0.20,0.20,'#a89878'],
+['dining','Dining Area',0,0,0.60,0.60,'#b8a070'],
+['bar','Bar',0.60,0,0.40,0.35,'#886870'],
+['kitchen','Kitchen View',0,0.60,0.40,0.40,'#a0a0a0'],
+['patio','Patio',0.60,0.35,0.40,0.35,'#80a070'],
+['restrooms','Restrooms',0.60,0.70,0.40,0.30,'#909098']],
+archetypes:[['Food Critic',7,6,0.6],['Date Night',8,5,0.7],['Family Diner',4,4,0.8],['Solo Diner',6,7,1.0],['Large Party',3,4,0.9]],
+dialogues:{enter:['{name} checks the menu outside.','{name} approaches the host stand.'],explore:['{name} looks around {zone}.','{name} reads the menu.'],queue:['{name}: 45-minute wait?!','{name} puts name on the list.'],frustrated:['{name}: We ordered ages ago!','{name}: This table is sticky.'],satisfied:['{name}: Delicious!','{name}: Great atmosphere.'],exit:['{name} pays the bill.','{name} leaves a generous tip.']},
+needs:['wants a window seat','has food allergies','celebrating an anniversary','wants the chef\'s special','needs a high chair']},
+
+bank:{name:'Bank',zones:[
+['entrance','Entrance',0.35,0.80,0.30,0.20,'#b0b0a8'],
+['queue','Queue Area',0,0.40,0.40,0.40,'#a8a090'],
+['tellers','Teller Windows',0,0,0.60,0.40,'#7888a8'],
+['atm','ATM Zone',0.60,0,0.40,0.30,'#8898a0'],
+['advisory','Advisory Desks',0.60,0.30,0.40,0.35,'#687898'],
+['vault','Vault View',0.40,0.40,0.20,0.40,'#787880'],
+['lounge','Waiting Lounge',0.60,0.65,0.40,0.35,'#a89878']],
+archetypes:[['Quick Transaction',4,8,1.4],['Loan Applicant',6,5,0.8],['Confused Elder',8,2,0.5],['Business Owner',3,7,1.2],['Student Account',5,9,1.1]],
+dialogues:{enter:['{name} takes a queue ticket.','{name} checks the service board.'],explore:['{name} looks for the right desk in {zone}.','{name} fills out a form.'],queue:['{name}: Three tellers and two are closed!','{name} watches the number screen.'],frustrated:['{name}: I just need a simple transfer!','{name}: This paperwork is insane.'],satisfied:['{name}: Quick and easy.','{name}: The advisor was helpful.'],exit:['{name} folds the receipt.','{name} leaves the bank.']},
+needs:['needs a wire transfer','opening a new account','disputing a charge','applying for a loan','updating contact info']},
+
+sportsArena:{name:'Sports Arena',zones:[
+['gates','Entry Gates',0.30,0.80,0.40,0.20,'#989890'],
+['concourse','Concourse',0,0.50,1.0,0.30,'#888880'],
+['sectionA','Section A',0,0,0.50,0.50,'#6880a0'],
+['sectionB','Section B',0.50,0,0.50,0.50,'#607090'],
+['concession','Concessions',0,0.50,0.35,0.30,'#a89870'],
+['merch','Merch Shop',0.65,0.50,0.35,0.30,'#a87870'],
+['restrooms','Restrooms',0.35,0.50,0.30,0.30,'#8898a0']],
+archetypes:[['Die-Hard Fan',3,6,1.3],['Casual Viewer',7,7,0.9],['Family Outing',5,4,0.7],['First Timer',6,5,1.0],['Season Holder',4,8,1.2]],
+dialogues:{enter:['{name} shows the ticket at the gate.','{name} grabs a program.'],explore:['{name} finds a spot in {zone}.','{name} looks for seats.'],queue:['{name}: This beer line is ridiculous!','{name} waits for nachos.'],frustrated:['{name}: Can\'t see from here!','{name}: Sit down in front!'],satisfied:['{name}: GOAAAL!','{name}: What an atmosphere!'],exit:['{name} joins the crowd heading out.','{name} grabs a scarf from the merch shop.']},
+needs:['wants a better view','looking for food','needs the restroom','wants to buy a jersey','trying to find friends']}
+};
+
+const BASE_DIALOGUES = {
+enter:['{name} walks in and looks around.','{name} arrives.'],
+explore:['{name} wanders through {zone}.','{name} looks around.'],
+queue:['{name}: How long is this queue?','{name} waits impatiently.'],
+frustrated:['{name}: This is terrible!','{name} mutters something.','{name}: Where is the staff?'],
+satisfied:['{name}: Not bad at all.','{name} nods approvingly.'],
+exit:['{name} heads toward the exit.','{name} leaves.']
+};
+
+// ═══════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════
+function clamp(v,lo,hi){return v<lo?lo:v>hi?hi:v}
+function lerp(a,b,t){return a+(b-a)*t}
+function rand(lo,hi){return lo+Math.random()*(hi-lo)}
+function randInt(lo,hi){return Math.floor(rand(lo,hi+1))}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+
+function hexToRgb(h){const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return[r,g,b]}
+function rgbToHex(r,g,b){return '#'+[r,g,b].map(c=>Math.round(clamp(c,0,255)).toString(16).padStart(2,'0')).join('')}
+function lerpColor(c1,c2,t){const a=hexToRgb(c1),b=hexToRgb(c2);return rgbToHex(lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t))}
+
+function moodColor(mood){
+  if(mood<=3){return lerpColor('#e53935','#ffd700',(mood-1)/2)}
+  if(mood<=6){return lerpColor('#ffd700','#4caf50',(mood-3)/3)}
+  return lerpColor('#4caf50','#00e5ff',(mood-6)/4)
+}
+
+function dist(x1,y1,x2,y2){const dx=x1-x2,dy=y1-y2;return Math.sqrt(dx*dx+dy*dy)}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath(); ctx.fill();
+}
+function roundRectStroke(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath(); ctx.stroke();
+}
+
+function fillTpl(tpl,vars){
+  let s=tpl;
+  for(const k in vars)s=s.replace(new RegExp('\\{'+k+'\\}','g'),vars[k]);
+  return s;
+}
+
+function lighten(hex, amt) {
+  const [r,g,b] = hexToRgb(hex);
+  return rgbToHex(r + (255-r)*amt, g + (255-g)*amt, b + (255-b)*amt);
+}
+function darken(hex, amt) {
+  const [r,g,b] = hexToRgb(hex);
+  return rgbToHex(r*(1-amt), g*(1-amt), b*(1-amt));
+}
+function hashStr(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+function seededRand(seed, i) {
+  const x = Math.sin(seed * 9301 + i * 49297 + 233280) * 0.5 + 0.5;
+  return x - Math.floor(x);
+}
+
+const BODY_COLORS = ['#2196f3','#f44336','#4caf50','#ff9800','#9c27b0','#00bcd4','#795548','#607d8b','#e91e63','#3f51b5','#009688','#ff5722'];
+const HAIR_COLORS = ['#1a1a1a','#4a3728','#8b6914','#c4721a','#d4a574','#2c1810','#666','#8b4513','#daa520','#a0522d','#333','#1c1c1c'];
+const SKIN_TONES = ['#d4a574','#c68642','#8d5524','#f1c27d','#e0ac69','#ffdbac'];
+
+function getArchetypeLook(archName) {
+  const h = hashStr(archName);
+  return {
+    body: BODY_COLORS[h % BODY_COLORS.length],
+    hair: HAIR_COLORS[(h >> 4) % HAIR_COLORS.length],
+    skin: SKIN_TONES[(h >> 8) % SKIN_TONES.length],
+    hasHat: (h % 5) === 0,
+    hasBag: (h % 4) === 0
+  };
+}
+
+function parseZones(raw){
+  return raw.map(z=>({id:z[0],name:z[1],rx:z[2],ry:z[3],rw:z[4],rh:z[5],color:z[6]}));
+}
+function parseArchetypes(raw){
+  return raw.map(a=>({name:a[0],patience:a[1],techComfort:a[2],speed:a[3]}));
+}
+
+// ═══════════════════════════════════════════════════
+// MAP SYSTEM
+// ═══════════════════════════════════════════════════
+const MAP_W = 2400, MAP_H = 1800, WALL_T = 12, DOOR_W = 30, ROOM_INSET = 16;
+
+function buildVenueMap(venueData) {
+  const rooms = venueData.zones.map(z => ({
+    id: z.id, name: z.name, color: z.color,
+    ox: z.rx * MAP_W, oy: z.ry * MAP_H, ow: z.rw * MAP_W, oh: z.rh * MAP_H,
+    x: z.rx * MAP_W + ROOM_INSET, y: z.ry * MAP_H + ROOM_INSET,
+    w: z.rw * MAP_W - ROOM_INSET * 2, h: z.rh * MAP_H - ROOM_INSET * 2
+  }));
+  const doors = [];
+  const adjacency = {};
+  for (const r of rooms) adjacency[r.id] = [];
+  for (let i = 0; i < rooms.length; i++) {
+    for (let j = i + 1; j < rooms.length; j++) {
+      const door = findSharedEdge(rooms[i], rooms[j]);
+      if (door) {
+        doors.push(door);
+        adjacency[rooms[i].id].push(rooms[j].id);
+        adjacency[rooms[j].id].push(rooms[i].id);
+      }
+    }
+  }
+  const mapCanvas = document.createElement('canvas');
+  mapCanvas.width = MAP_W; mapCanvas.height = MAP_H;
+  renderStaticMap(mapCanvas, rooms, doors);
+  return { rooms, doors, adjacency, mapCanvas };
+}
+
+function findSharedEdge(a, b) {
+  const T = 0.035 * MAP_W, MIN = 40;
+  // A right ↔ B left
+  if (Math.abs((a.ox + a.ow) - b.ox) < T) {
+    const top = Math.max(a.oy, b.oy), bot = Math.min(a.oy + a.oh, b.oy + b.oh);
+    if (bot - top > MIN) return { roomA: a.id, roomB: b.id, cx: (a.ox + a.ow + b.ox) / 2, cy: (top + bot) / 2, side: 'v' };
+  }
+  // B right ↔ A left
+  if (Math.abs((b.ox + b.ow) - a.ox) < T) {
+    const top = Math.max(a.oy, b.oy), bot = Math.min(a.oy + a.oh, b.oy + b.oh);
+    if (bot - top > MIN) return { roomA: a.id, roomB: b.id, cx: (b.ox + b.ow + a.ox) / 2, cy: (top + bot) / 2, side: 'v' };
+  }
+  // A bottom ↔ B top
+  if (Math.abs((a.oy + a.oh) - b.oy) < T) {
+    const left = Math.max(a.ox, b.ox), right = Math.min(a.ox + a.ow, b.ox + b.ow);
+    if (right - left > MIN) return { roomA: a.id, roomB: b.id, cx: (left + right) / 2, cy: (a.oy + a.oh + b.oy) / 2, side: 'h' };
+  }
+  // B bottom ↔ A top
+  if (Math.abs((b.oy + b.oh) - a.oy) < T) {
+    const left = Math.max(a.ox, b.ox), right = Math.min(a.ox + a.ow, b.ox + b.ow);
+    if (right - left > MIN) return { roomA: a.id, roomB: b.id, cx: (left + right) / 2, cy: (b.oy + b.oh + a.oy) / 2, side: 'h' };
+  }
+  return null;
+}
+
+function bfsPath(adj, from, to) {
+  if (from === to) return [from];
+  const visited = new Set([from]);
+  const queue = [[from]];
+  while (queue.length) {
+    const path = queue.shift();
+    const node = path[path.length - 1];
+    for (const nb of (adj[node] || [])) {
+      if (nb === to) return [...path, nb];
+      if (!visited.has(nb)) { visited.add(nb); queue.push([...path, nb]); }
+    }
+  }
+  return [from, to];
+}
+
+function findDoor(doors, rA, rB) {
+  return doors.find(d => (d.roomA === rA && d.roomB === rB) || (d.roomA === rB && d.roomB === rA));
+}
+
+function getFloorType(name) {
+  const nm = name.toLowerCase();
+  if (nm.includes('ward') || nm.includes('emergency') || nm.includes('radiology') || nm.includes('pharmacy') || nm.includes('restroom')) return 'tile';
+  if (nm.includes('restaurant') || nm.includes('dining') || nm.includes('bar') || nm.includes('cafe') || nm.includes('library') || nm.includes('stage') || nm.includes('show')) return 'wood';
+  if (nm.includes('office') || nm.includes('admin') || nm.includes('lounge') || nm.includes('waiting') || nm.includes('lobby') || nm.includes('room') || nm.includes('suite')) return 'carpet';
+  if (nm.includes('kitchen') || nm.includes('warehouse') || nm.includes('storage') || nm.includes('baggage')) return 'concrete';
+  if (nm.includes('gallery') || nm.includes('exhibit') || nm.includes('sculpture') || nm.includes('entrance') || nm.includes('hall') || nm.includes('reception')) return 'polished';
+  if (nm.includes('pool') || nm.includes('spa') || nm.includes('patio') || nm.includes('quad') || nm.includes('ride') || nm.includes('coaster') || nm.includes('water') || nm.includes('food court')) return 'outdoor';
+  return 'tile';
+}
+
+function drawFloorPattern(ctx, x, y, w, h, type, baseColor) {
+  ctx.fillStyle = baseColor;
+  ctx.fillRect(x, y, w, h);
+  const bc = baseColor;
+  switch (type) {
+    case 'tile': {
+      const ts = 20;
+      for (let ty = y; ty < y + h; ty += ts) for (let tx = x; tx < x + w; tx += ts) {
+        const alt = ((Math.floor((tx - x) / ts) + Math.floor((ty - y) / ts)) % 2 === 0);
+        ctx.fillStyle = alt ? lighten(bc, 0.06) : darken(bc, 0.06);
+        ctx.fillRect(tx, ty, ts, ts);
+        ctx.fillStyle = darken(bc, 0.12); ctx.fillRect(tx, ty + ts - 1, ts, 1); ctx.fillRect(tx + ts - 1, ty, 1, ts);
+      }
+      break;
+    }
+    case 'wood': {
+      const ps = 12;
+      for (let py = y; py < y + h; py += ps) {
+        const off = (Math.floor((py - y) / ps) % 3) * 18;
+        ctx.fillStyle = (Math.floor((py - y) / ps) % 2 === 0) ? lighten(bc, 0.04) : darken(bc, 0.04);
+        ctx.fillRect(x, py, w, ps);
+        ctx.strokeStyle = darken(bc, 0.15); ctx.lineWidth = 0.5;
+        ctx.beginPath(); ctx.moveTo(x, py + ps); ctx.lineTo(x + w, py + ps); ctx.stroke();
+        for (let px = x + off; px < x + w; px += 60) { ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py + ps); ctx.stroke(); }
+      }
+      break;
+    }
+    case 'carpet': {
+      ctx.fillStyle = darken(bc, 0.05); ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = lighten(bc, 0.03); ctx.lineWidth = 0.3;
+      for (let cy = y; cy < y + h; cy += 6) { ctx.beginPath(); ctx.moveTo(x, cy); ctx.lineTo(x + w, cy); ctx.stroke(); }
+      for (let cx = x; cx < x + w; cx += 6) { ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(cx, y + h); ctx.stroke(); }
+      break;
+    }
+    case 'concrete': {
+      ctx.fillStyle = darken(bc, 0.08); ctx.fillRect(x, y, w, h);
+      const rng = hashStr(Math.floor(x) + ',' + Math.floor(y));
+      for (let i = 0; i < 40; i++) {
+        const sx = x + seededRand(rng, i * 2) * w, sy = y + seededRand(rng, i * 2 + 1) * h;
+        ctx.fillStyle = (i % 2 === 0) ? lighten(bc, 0.06) : darken(bc, 0.06);
+        ctx.fillRect(sx, sy, 2, 2);
+      }
+      break;
+    }
+    case 'polished': {
+      ctx.fillStyle = bc; ctx.fillRect(x, y, w, h);
+      const grad = ctx.createLinearGradient(x, y, x + w * 0.7, y + h);
+      grad.addColorStop(0, 'rgba(255,255,255,0.06)'); grad.addColorStop(0.5, 'rgba(255,255,255,0)'); grad.addColorStop(1, 'rgba(255,255,255,0.03)');
+      ctx.fillStyle = grad; ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = lighten(bc, 0.05); ctx.lineWidth = 0.3;
+      for (let gx = x + 32; gx < x + w; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, y + h); ctx.stroke(); }
+      for (let gy = y + 32; gy < y + h; gy += 32) { ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); ctx.stroke(); }
+      break;
+    }
+    case 'outdoor': {
+      ctx.fillStyle = bc; ctx.fillRect(x, y, w, h);
+      const rng2 = hashStr(Math.floor(x) + 'o' + Math.floor(y));
+      for (let i = 0; i < 60; i++) {
+        const gx = x + seededRand(rng2, i * 2) * w, gy = y + seededRand(rng2, i * 2 + 1) * h;
+        ctx.fillStyle = [darken(bc,0.1),lighten(bc,0.06),darken(bc,0.06),lighten(bc,0.1)][i % 4];
+        ctx.fillRect(gx, gy, 3, 3);
+      }
+      break;
+    }
+    default: {
+      ctx.strokeStyle = lighten(bc, 0.05); ctx.lineWidth = 0.4;
+      for (let gx = x + 24; gx < x + w; gx += 24) { ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, y + h); ctx.stroke(); }
+      for (let gy = y + 24; gy < y + h; gy += 24) { ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); ctx.stroke(); }
+    }
+  }
+}
+
+function renderStaticMap(canvas, rooms, doors) {
+  const ctx = canvas.getContext('2d');
+
+  // Helper: check if point is inside any room (with margin)
+  function insideRoom(px, py, margin) {
+    for (const r of rooms) { if (px > r.x - margin && px < r.x + r.w + margin && py > r.y - margin && py < r.y + r.h + margin) return true; }
+    return false;
+  }
+
+  // Layer 1: Ground — darker asphalt base (GTA2 style)
+  ctx.fillStyle = '#333331';
+  ctx.fillRect(0, 0, MAP_W, MAP_H);
+  // Asphalt texture noise — 1200 particles, 6-color palette
+  for (let i = 0; i < 1200; i++) {
+    const nx = seededRand(999, i * 2) * MAP_W, ny = seededRand(999, i * 2 + 1) * MAP_H;
+    ctx.fillStyle = ['#38382f','#2e2e2c','#353530','#302f2d','#3a3935','#2c2c28'][i % 6];
+    ctx.fillRect(nx, ny, 2 + (i % 5), 2 + (i % 4));
+  }
+  // Road repair patches (lighter rectangles)
+  for (let i = 0; i < 30; i++) {
+    const rpx = seededRand(998, i * 3) * MAP_W, rpy = seededRand(998, i * 3 + 1) * MAP_H;
+    if (insideRoom(rpx, rpy, 20)) continue;
+    ctx.fillStyle = ['rgba(60,60,55,0.6)','rgba(55,55,50,0.5)','rgba(65,62,58,0.4)'][i % 3];
+    ctx.fillRect(rpx, rpy, 15 + (i % 20), 10 + (i % 15));
+  }
+  // Road crack lines
+  ctx.lineWidth = 0.5;
+  for (let i = 0; i < 15; i++) {
+    const cx1 = seededRand(997, i * 4) * MAP_W, cy1 = seededRand(997, i * 4 + 1) * MAP_H;
+    if (insideRoom(cx1, cy1, 15)) continue;
+    ctx.strokeStyle = ['rgba(20,20,18,0.5)','rgba(25,25,22,0.4)'][i % 2];
+    ctx.beginPath(); ctx.moveTo(cx1, cy1);
+    const segs = 3 + (i % 4);
+    for (let s = 0; s < segs; s++) {
+      ctx.lineTo(cx1 + (seededRand(997, i * 4 + s + 10) - 0.5) * 40, cy1 + (seededRand(997, i * 4 + s + 20) - 0.5) * 40);
+    }
+    ctx.stroke();
+  }
+
+  // Grass patches at edges
+  const grassAreas = [[0, 0, 35, MAP_H], [MAP_W - 35, 0, 35, MAP_H], [0, 0, MAP_W, 35], [0, MAP_H - 35, MAP_W, 35]];
+  for (const [gx, gy, gw, gh] of grassAreas) {
+    ctx.fillStyle = '#5a7a4a'; ctx.fillRect(gx, gy, gw, gh);
+    for (let i = 0; i < 40; i++) {
+      ctx.fillStyle = ['#4e7040','#5a8048','#4a6a3e','#6a8a50'][i % 4];
+      ctx.fillRect(gx + seededRand(777, i) * gw, gy + seededRand(778, i) * gh, 4, 4);
+    }
+  }
+
+  // Sidewalks around rooms — concrete color with grid lines
+  const SW = 14;
+  for (const r of rooms) {
+    const sx = r.x - WALL_T - SW, sy = r.y - WALL_T - SW;
+    const sw = r.w + (WALL_T + SW) * 2, sh = r.h + (WALL_T + SW) * 2;
+    ctx.fillStyle = '#8a8880';
+    ctx.fillRect(sx, sy, sw, sh);
+    // Concrete slab grid
+    ctx.strokeStyle = '#7a7870'; ctx.lineWidth = 0.5;
+    for (let gx = sx; gx < sx + sw; gx += 20) { ctx.beginPath(); ctx.moveTo(gx, sy); ctx.lineTo(gx, sy + sh); ctx.stroke(); }
+    for (let gy = sy; gy < sy + sh; gy += 20) { ctx.beginPath(); ctx.moveTo(sx, gy); ctx.lineTo(sx + sw, gy); ctx.stroke(); }
+    // Curb line (dark edge)
+    ctx.strokeStyle = '#6a6860'; ctx.lineWidth = 2;
+    ctx.strokeRect(sx, sy, sw, sh);
+  }
+
+  // Road markings — solid white edge lines near sidewalks + dashed yellow center
+  for (const door of doors) {
+    const hd = DOOR_W / 2;
+    if (door.side === 'v') {
+      // Solid white edge lines (wider ±22px)
+      ctx.strokeStyle = '#ccc'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(door.cx - 22, door.cy - 60); ctx.lineTo(door.cx - 22, door.cy + 60); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(door.cx + 22, door.cy - 60); ctx.lineTo(door.cx + 22, door.cy + 60); ctx.stroke();
+      // Dashed yellow center
+      ctx.setLineDash([10, 12]); ctx.strokeStyle = '#c8b830'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(door.cx, door.cy - 60); ctx.lineTo(door.cx, door.cy + 60); ctx.stroke();
+      ctx.setLineDash([]);
+      // Lane direction arrows
+      ctx.fillStyle = '#aaa';
+      ctx.beginPath(); ctx.moveTo(door.cx - 11, door.cy - 30); ctx.lineTo(door.cx - 7, door.cy - 38); ctx.lineTo(door.cx - 3, door.cy - 30); ctx.fill();
+      ctx.fillRect(door.cx - 9, door.cy - 30, 4, 10);
+      ctx.beginPath(); ctx.moveTo(door.cx + 3, door.cy + 30); ctx.lineTo(door.cx + 7, door.cy + 38); ctx.lineTo(door.cx + 11, door.cy + 30); ctx.fill();
+      ctx.fillRect(door.cx + 5, door.cy + 20, 4, 10);
+      // Crosswalk zebra stripes at door
+      ctx.fillStyle = '#ddd';
+      for (let s = -hd; s < hd; s += 8) {
+        ctx.fillRect(door.cx - 18, door.cy + s, 36, 4);
+      }
+    } else {
+      ctx.strokeStyle = '#ccc'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(door.cx - 60, door.cy - 22); ctx.lineTo(door.cx + 60, door.cy - 22); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(door.cx - 60, door.cy + 22); ctx.lineTo(door.cx + 60, door.cy + 22); ctx.stroke();
+      ctx.setLineDash([10, 12]); ctx.strokeStyle = '#c8b830'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(door.cx - 60, door.cy); ctx.lineTo(door.cx + 60, door.cy); ctx.stroke();
+      ctx.setLineDash([]);
+      // Lane direction arrows
+      ctx.fillStyle = '#aaa';
+      ctx.beginPath(); ctx.moveTo(door.cx - 30, door.cy - 11); ctx.lineTo(door.cx - 38, door.cy - 7); ctx.lineTo(door.cx - 30, door.cy - 3); ctx.fill();
+      ctx.fillRect(door.cx - 30, door.cy - 9, 10, 4);
+      ctx.beginPath(); ctx.moveTo(door.cx + 30, door.cy + 3); ctx.lineTo(door.cx + 38, door.cy + 7); ctx.lineTo(door.cx + 30, door.cy + 11); ctx.fill();
+      ctx.fillRect(door.cx + 20, door.cy + 5, 10, 4);
+      // Crosswalk
+      ctx.fillStyle = '#ddd';
+      for (let s = -hd; s < hd; s += 8) {
+        ctx.fillRect(door.cx + s, door.cy - 18, 4, 36);
+      }
+    }
+  }
+
+  // Layer 2: Two-layer building shadows (GTA2 elevation illusion)
+  for (const r of rooms) {
+    // Soft outer shadow — diffuse, larger offset
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.fillRect(r.x - WALL_T + 10, r.y - WALL_T + 10, r.w + WALL_T * 2 + 4, r.h + WALL_T * 2 + 4);
+    // Hard inner shadow — crisp edge, smaller offset
+    ctx.fillStyle = 'rgba(0,0,0,0.4)';
+    ctx.fillRect(r.x - WALL_T + 5, r.y - WALL_T + 5, r.w + WALL_T * 2, r.h + WALL_T * 2);
+  }
+
+  // Layer 3: Room floors with textured patterns
+  for (const r of rooms) {
+    const floorType = getFloorType(r.name);
+    drawFloorPattern(ctx, r.x, r.y, r.w, r.h, floorType, r.color);
+
+    // Walls — GTA2 4-layer bevel with black outline
+    const bx = r.x - WALL_T, by = r.y - WALL_T;
+    const bw = r.w + WALL_T * 2, bh = r.h + WALL_T * 2;
+    const wallBase = darken(r.color, 0.45);
+    const wallFace = darken(r.color, 0.3);
+    const wallHi = darken(r.color, 0.15);
+    const wallShadow = darken(r.color, 0.6);
+    // Layer 1: base fill
+    ctx.fillStyle = wallBase;
+    ctx.fillRect(bx, by, bw, WALL_T); ctx.fillRect(bx, r.y + r.h, bw, WALL_T);
+    ctx.fillRect(bx, r.y, WALL_T, r.h); ctx.fillRect(r.x + r.w, r.y, WALL_T, r.h);
+    // Layer 2: face (inner lighter band)
+    ctx.fillStyle = wallFace;
+    ctx.fillRect(bx + 3, by + 3, bw - 6, WALL_T - 3);
+    ctx.fillRect(bx + 3, r.y + r.h + 3, bw - 6, WALL_T - 3);
+    ctx.fillRect(bx + 3, r.y, WALL_T - 3, r.h);
+    ctx.fillRect(r.x + r.w + 3, r.y, WALL_T - 3, r.h);
+    // Layer 3: top-left highlight (2px bevel)
+    ctx.fillStyle = wallHi;
+    ctx.fillRect(bx, by, bw, 2); ctx.fillRect(bx, by, 2, bh);
+    // Layer 4: bottom-right shadow (3px bevel)
+    ctx.fillStyle = wallShadow;
+    ctx.fillRect(bx, by + bh - 3, bw, 3); ctx.fillRect(bx + bw - 3, by, 3, bh);
+    // Crisp black outline — signature GTA2 look
+    ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(bx, by, bw, bh);
+    // Roof parapet inner stroke
+    ctx.strokeStyle = lighten(r.color, 0.12); ctx.lineWidth = 1;
+    ctx.strokeRect(bx + 4, by + 4, bw - 8, bh - 8);
+
+    // Room label — sign-like background matching zone
+    const lblW = Math.min(r.w - 8, 160);
+    ctx.fillStyle = darken(r.color, 0.35);
+    ctx.fillRect(r.x + 4, r.y + 4, lblW, 16);
+    ctx.fillStyle = darken(r.color, 0.45);
+    ctx.fillRect(r.x + 4, r.y + 4, lblW, 1);
+    ctx.fillStyle = lighten(r.color, 0.85);
+    ctx.font = '9px "Press Start 2P"';
+    ctx.fillText(r.name, r.x + 8, r.y + 16, r.w - 16);
+
+    // Building number on wall
+    ctx.fillStyle = lighten(r.color, 0.5);
+    ctx.font = '6px "Press Start 2P"';
+    const bldgNum = String.fromCharCode(65 + (hashStr(r.id) % 26)) + ((hashStr(r.id) % 9) + 1);
+    ctx.fillText(bldgNum, r.x + r.w - 22, r.y + r.h - 6);
+
+    // Rooftop details — AC units and vent pipes (only for larger buildings)
+    if (r.h > 80) {
+      const rSeed = hashStr(r.id + 'roof');
+      const numAC = 2 + (rSeed % 3); // 2-4 AC units
+      for (let ai = 0; ai < numAC; ai++) {
+        const acx = r.x + 20 + seededRand(rSeed, ai * 2) * (r.w - 50);
+        const acy = r.y + r.h - 30 - seededRand(rSeed, ai * 2 + 1) * (r.h * 0.4);
+        // AC unit body
+        ctx.fillStyle = darken(r.color, 0.3);
+        ctx.fillRect(acx, acy, 14, 10);
+        // AC shadow edge
+        ctx.fillStyle = darken(r.color, 0.5);
+        ctx.fillRect(acx, acy + 10, 14, 2);
+        ctx.fillRect(acx + 14, acy, 2, 12);
+        // Fan circle on top
+        ctx.fillStyle = darken(r.color, 0.4);
+        ctx.beginPath(); ctx.arc(acx + 7, acy + 5, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = darken(r.color, 0.55); ctx.lineWidth = 0.5;
+        ctx.beginPath(); ctx.arc(acx + 7, acy + 5, 4, 0, Math.PI * 2); ctx.stroke();
+        // Fan blades
+        ctx.beginPath(); ctx.moveTo(acx + 3, acy + 5); ctx.lineTo(acx + 11, acy + 5); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(acx + 7, acy + 1); ctx.lineTo(acx + 7, acy + 9); ctx.stroke();
+      }
+      const numVents = 1 + (rSeed % 2); // 1-2 vent pipes
+      for (let vi = 0; vi < numVents; vi++) {
+        const vx = r.x + 10 + seededRand(rSeed, 20 + vi * 2) * (r.w - 30);
+        const vy = r.y + 25 + seededRand(rSeed, 21 + vi * 2) * (r.h * 0.3);
+        ctx.fillStyle = darken(r.color, 0.35);
+        ctx.beginPath(); ctx.arc(vx, vy, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = darken(r.color, 0.5); ctx.lineWidth = 0.7;
+        ctx.beginPath(); ctx.arc(vx, vy, 4, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = darken(r.color, 0.55);
+        ctx.beginPath(); ctx.arc(vx, vy, 2, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // Furniture
+    drawRoomFurniture(ctx, r);
+  }
+
+  // Layer 5: Door openings with threshold detail
+  for (const door of doors) {
+    const hd = DOOR_W / 2;
+    if (door.side === 'v') {
+      ctx.fillStyle = '#8a8880';
+      ctx.fillRect(door.cx - ROOM_INSET - WALL_T, door.cy - hd, ROOM_INSET * 2 + WALL_T * 2, DOOR_W);
+      // Threshold mat
+      ctx.fillStyle = '#6a6050';
+      ctx.fillRect(door.cx - 4, door.cy - hd + 3, 8, DOOR_W - 6);
+      ctx.fillStyle = '#7a7060';
+      ctx.fillRect(door.cx - 3, door.cy - hd + 4, 6, DOOR_W - 8);
+      // Door frame accents
+      ctx.fillStyle = '#aaa';
+      ctx.fillRect(door.cx - ROOM_INSET - WALL_T, door.cy - hd - 2, WALL_T, 3);
+      ctx.fillRect(door.cx - ROOM_INSET - WALL_T, door.cy + hd - 1, WALL_T, 3);
+      ctx.fillRect(door.cx + ROOM_INSET, door.cy - hd - 2, WALL_T, 3);
+      ctx.fillRect(door.cx + ROOM_INSET, door.cy + hd - 1, WALL_T, 3);
+    } else {
+      ctx.fillStyle = '#8a8880';
+      ctx.fillRect(door.cx - hd, door.cy - ROOM_INSET - WALL_T, DOOR_W, ROOM_INSET * 2 + WALL_T * 2);
+      ctx.fillStyle = '#6a6050';
+      ctx.fillRect(door.cx - hd + 3, door.cy - 4, DOOR_W - 6, 8);
+      ctx.fillStyle = '#7a7060';
+      ctx.fillRect(door.cx - hd + 4, door.cy - 3, DOOR_W - 8, 6);
+      ctx.fillStyle = '#aaa';
+      ctx.fillRect(door.cx - hd - 2, door.cy - ROOM_INSET - WALL_T, 3, WALL_T);
+      ctx.fillRect(door.cx + hd - 1, door.cy - ROOM_INSET - WALL_T, 3, WALL_T);
+      ctx.fillRect(door.cx - hd - 2, door.cy + ROOM_INSET, 3, WALL_T);
+      ctx.fillRect(door.cx + hd - 1, door.cy + ROOM_INSET, 3, WALL_T);
+    }
+  }
+
+  // Layer 6: Corridor environmental details
+  const mapSeed = hashStr('env');
+
+  // Directional signs near doors
+  for (let di = 0; di < doors.length; di++) {
+    const door = doors[di];
+    ctx.fillStyle = '#2a6a3a';
+    if (door.side === 'v') {
+      ctx.fillRect(door.cx - ROOM_INSET - WALL_T - 5, door.cy - 8, 5, 16);
+      ctx.fillStyle = '#fff'; ctx.font = '4px sans-serif'; ctx.fillText('>', door.cx - ROOM_INSET - WALL_T - 4, door.cy + 2);
+      ctx.fillStyle = '#2a6a3a';
+      ctx.fillRect(door.cx + ROOM_INSET + WALL_T, door.cy - 8, 5, 16);
+    } else {
+      ctx.fillRect(door.cx - 8, door.cy - ROOM_INSET - WALL_T - 5, 16, 5);
+      ctx.fillRect(door.cx - 8, door.cy + ROOM_INSET + WALL_T, 16, 5);
+    }
+  }
+
+  // Street furniture — 54 items, 8 types (3x density)
+  for (let i = 0; i < 54; i++) {
+    const tx = 50 + seededRand(mapSeed, i * 2) * (MAP_W - 100);
+    const ty = 50 + seededRand(mapSeed, i * 2 + 1) * (MAP_H - 100);
+    if (insideRoom(tx, ty, 20)) continue;
+    const itemType = i % 8;
+    switch (itemType) {
+      case 0: // Fire hydrant (red)
+        ctx.fillStyle = '#c03030'; ctx.fillRect(tx, ty, 6, 8);
+        ctx.fillStyle = '#d04040'; ctx.fillRect(tx - 1, ty + 1, 8, 3);
+        ctx.fillStyle = '#a02020'; ctx.fillRect(tx + 1, ty + 8, 4, 2);
+        break;
+      case 1: // Bench (brown)
+        ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(tx + 2, ty + 2, 20, 8);
+        ctx.fillStyle = '#7a5a3a'; ctx.fillRect(tx, ty, 20, 8);
+        ctx.fillStyle = '#8a6a4a'; ctx.fillRect(tx + 1, ty + 1, 18, 3);
+        ctx.fillStyle = '#5a4030'; ctx.fillRect(tx + 1, ty + 8, 3, 3); ctx.fillRect(tx + 16, ty + 8, 3, 3);
+        break;
+      case 2: // Lamp post (yellow dot)
+        ctx.fillStyle = '#555'; ctx.fillRect(tx + 2, ty, 2, 12);
+        ctx.fillStyle = '#ffd740'; ctx.beginPath(); ctx.arc(tx + 3, ty - 1, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,215,64,0.1)'; ctx.beginPath(); ctx.arc(tx + 3, ty - 1, 10, 0, Math.PI * 2); ctx.fill();
+        break;
+      case 3: // Bollard
+        ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(tx + 1, ty + 1, 5, 5);
+        ctx.fillStyle = '#888'; ctx.fillRect(tx, ty, 5, 5);
+        ctx.fillStyle = '#ffd700'; ctx.fillRect(tx, ty, 5, 2);
+        break;
+      case 4: // Trash bin
+        ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(tx + 2, ty + 2, 8, 10);
+        ctx.fillStyle = '#5a5a5a'; ctx.fillRect(tx, ty, 8, 10);
+        ctx.fillStyle = '#6a6a6a'; ctx.fillRect(tx + 1, ty + 1, 6, 3);
+        break;
+      case 5: // Small shrub
+        ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.beginPath(); ctx.arc(tx + 5, ty + 6, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#4a7a3a'; ctx.beginPath(); ctx.arc(tx + 4, ty + 4, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#5a8a4a'; ctx.beginPath(); ctx.arc(tx + 4, ty + 3, 4, 0, Math.PI * 2); ctx.fill();
+        break;
+      case 6: // Traffic cone (orange)
+        ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(tx + 1, ty + 1, 6, 8);
+        ctx.fillStyle = '#e06020'; ctx.beginPath(); ctx.moveTo(tx + 3, ty); ctx.lineTo(tx + 6, ty + 7); ctx.lineTo(tx, ty + 7); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.fillRect(tx + 1, ty + 3, 4, 1);
+        ctx.fillStyle = '#888'; ctx.fillRect(tx - 1, ty + 7, 8, 2);
+        break;
+      case 7: // Newspaper box (blue)
+        ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(tx + 2, ty + 2, 8, 12);
+        ctx.fillStyle = '#2a5a9a'; ctx.fillRect(tx, ty, 8, 12);
+        ctx.fillStyle = '#3a7aba'; ctx.fillRect(tx + 1, ty + 1, 6, 4);
+        ctx.fillStyle = '#fff'; ctx.fillRect(tx + 2, ty + 2, 4, 2);
+        break;
+    }
+  }
+
+  // Manhole covers on roads
+  for (let i = 0; i < 8; i++) {
+    const mx = 80 + seededRand(mapSeed, 50 + i * 2) * (MAP_W - 160);
+    const my = 80 + seededRand(mapSeed, 51 + i * 2) * (MAP_H - 160);
+    if (insideRoom(mx, my, 20)) continue;
+    ctx.fillStyle = '#4a4a48'; ctx.beginPath(); ctx.arc(mx, my, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#3a3a38'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(mx, my, 6, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(mx - 4, my); ctx.lineTo(mx + 4, my); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(mx, my - 4); ctx.lineTo(mx, my + 4); ctx.stroke();
+  }
+
+  // Parking bays with parked cars
+  const carColors = ['#c03030','#2060a0','#e0e0e0','#2a2a2a','#d0a020','#308030','#6030a0','#a04020'];
+  for (let i = 0; i < 6; i++) {
+    const px = 60 + seededRand(mapSeed, 70 + i * 2) * (MAP_W - 120);
+    const py = 60 + seededRand(mapSeed, 71 + i * 2) * (MAP_H - 120);
+    if (insideRoom(px, py, 40)) continue;
+    // Parking bay lines
+    ctx.strokeStyle = '#5a5a50'; ctx.lineWidth = 1;
+    for (let b = 0; b < 4; b++) {
+      ctx.strokeRect(px + b * 22, py, 20, 32);
+      // Parked car in ~60% of slots
+      if (seededRand(mapSeed, 100 + i * 10 + b) > 0.4) {
+        const cc = carColors[(i * 4 + b) % carColors.length];
+        const cx = px + b * 22 + 2, cy = py + 3;
+        // Car shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(cx + 2, cy + 2, 16, 26);
+        // Car body
+        ctx.fillStyle = cc; ctx.fillRect(cx, cy, 16, 26);
+        // Car roof (lighter)
+        ctx.fillStyle = lighten(cc, 0.15); ctx.fillRect(cx + 2, cy + 6, 12, 12);
+        // Windshield (front)
+        ctx.fillStyle = '#4fc3f7'; ctx.fillRect(cx + 3, cy + 3, 10, 4);
+        // Rear window
+        ctx.fillStyle = '#4fc3f7'; ctx.fillRect(cx + 3, cy + 20, 10, 3);
+        // Wheels
+        ctx.fillStyle = '#222';
+        ctx.fillRect(cx - 1, cy + 4, 3, 5); ctx.fillRect(cx + 14, cy + 4, 3, 5);
+        ctx.fillRect(cx - 1, cy + 18, 3, 5); ctx.fillRect(cx + 14, cy + 18, 3, 5);
+        // Headlights
+        ctx.fillStyle = '#ffd'; ctx.fillRect(cx + 3, cy, 3, 2); ctx.fillRect(cx + 10, cy, 3, 2);
+        // Taillights
+        ctx.fillStyle = '#f33'; ctx.fillRect(cx + 3, cy + 24, 3, 2); ctx.fillRect(cx + 10, cy + 24, 3, 2);
+      }
+    }
+  }
+
+  // Standalone parked cars on streets (not in bays)
+  for (let i = 0; i < 8; i++) {
+    const cx = 70 + seededRand(mapSeed, 200 + i * 2) * (MAP_W - 140);
+    const cy = 70 + seededRand(mapSeed, 201 + i * 2) * (MAP_H - 140);
+    if (insideRoom(cx, cy, 25)) continue;
+    const cc = carColors[i % carColors.length];
+    const horiz = i % 2 === 0;
+    if (horiz) {
+      ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(cx + 2, cy + 2, 26, 16);
+      ctx.fillStyle = cc; ctx.fillRect(cx, cy, 26, 16);
+      ctx.fillStyle = lighten(cc, 0.15); ctx.fillRect(cx + 6, cy + 2, 12, 12);
+      ctx.fillStyle = '#4fc3f7'; ctx.fillRect(cx + 3, cy + 3, 4, 10); ctx.fillRect(cx + 20, cy + 3, 3, 10);
+      ctx.fillStyle = '#222';
+      ctx.fillRect(cx + 4, cy - 1, 5, 3); ctx.fillRect(cx + 4, cy + 14, 5, 3);
+      ctx.fillRect(cx + 18, cy - 1, 5, 3); ctx.fillRect(cx + 18, cy + 14, 5, 3);
+    } else {
+      ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(cx + 2, cy + 2, 16, 26);
+      ctx.fillStyle = cc; ctx.fillRect(cx, cy, 16, 26);
+      ctx.fillStyle = lighten(cc, 0.15); ctx.fillRect(cx + 2, cy + 6, 12, 12);
+      ctx.fillStyle = '#4fc3f7'; ctx.fillRect(cx + 3, cy + 3, 10, 4); ctx.fillRect(cx + 3, cy + 20, 10, 3);
+      ctx.fillStyle = '#222';
+      ctx.fillRect(cx - 1, cy + 4, 3, 5); ctx.fillRect(cx + 14, cy + 4, 3, 5);
+      ctx.fillRect(cx - 1, cy + 18, 3, 5); ctx.fillRect(cx + 14, cy + 18, 3, 5);
+    }
+  }
+}
+
+function drawFurnitureShadow(ctx, x, y, w, h) {
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  ctx.fillRect(x + 2, y + 2, w, h);
+}
+
+function drawPlant(ctx, x, y, size) {
+  const s = size || 1;
+  drawFurnitureShadow(ctx, x - 4*s, y - 2*s, 10*s, 10*s);
+  ctx.fillStyle = '#3a2a1a'; ctx.fillRect(x, y + 4*s, 3*s, 6*s);
+  ctx.fillStyle = '#2e7d32'; ctx.beginPath(); ctx.arc(x + 1.5*s, y + 2*s, 5*s, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#4caf50'; ctx.beginPath(); ctx.arc(x + 1.5*s, y + 1*s, 3*s, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawRoomFurniture(ctx, room) {
+  const seed = hashStr(room.id);
+  const nm = room.name.toLowerCase();
+  const fx = room.x + 24, fy = room.y + 28, fw = room.w - 48, fh = room.h - 40;
+  if (fw < 20 || fh < 20) return;
+
+  let ft = 'generic';
+  if (nm.includes('gallery') || nm.includes('exhibit') || nm.includes('sculpture')) ft = 'gallery';
+  else if (nm.includes('cafe') || nm.includes('cafeteria') || nm.includes('restaurant') || nm.includes('dining') || nm.includes('food')) ft = 'dining';
+  else if (nm.includes('bar')) ft = 'bar';
+  else if (nm.includes('shop') || nm.includes('merch') || nm.includes('clothing') || nm.includes('electronics') || nm.includes('home') || nm.includes('duty')) ft = 'shop';
+  else if (nm.includes('ward') || nm.includes('emergency') || nm.includes('radiology')) ft = 'medical';
+  else if (nm.includes('pharmacy')) ft = 'pharmacy';
+  else if (nm.includes('gate') || nm.includes('platform') || nm.includes('section') || nm.includes('concourse')) ft = 'seats';
+  else if (nm.includes('check') || nm.includes('security') || nm.includes('ticket') || nm.includes('concession')) ft = 'counter';
+  else if (nm.includes('lounge') || nm.includes('lobby') || nm.includes('waiting') || nm.includes('reception')) ft = 'lounge';
+  else if (nm.includes('office') || nm.includes('admin') || nm.includes('manager') || nm.includes('advisory') || nm.includes('desk') || nm.includes('counter') || nm.includes('teller')) ft = 'office';
+  else if (nm.includes('library')) ft = 'library';
+  else if (nm.includes('lab') || nm.includes('computer')) ft = 'lab';
+  else if (nm.includes('pool') || nm.includes('spa') || nm.includes('patio') || nm.includes('quad')) ft = 'outdoor';
+  else if (nm.includes('kitchen')) ft = 'kitchen';
+  else if (nm.includes('restroom')) ft = 'restroom';
+  else if (nm.includes('entrance') || nm.includes('exit') || nm.includes('passage') || nm.includes('hall') || nm.includes('elevator')) ft = 'entrance';
+  else if (nm.includes('arcade')) ft = 'arcade';
+  else if (nm.includes('stage') || nm.includes('show')) ft = 'stage';
+  else if (nm.includes('ride') || nm.includes('coaster')) ft = 'ride';
+  else if (nm.includes('queue') || nm.includes('baggage') || nm.includes('arrivals')) ft = 'queue';
+  else if (nm.includes('info') || nm.includes('board') || nm.includes('self')) ft = 'info';
+  else if (nm.includes('vault')) ft = 'vault';
+
+  // Corner plants for most room types
+  if (ft !== 'outdoor' && ft !== 'ride' && ft !== 'queue' && fw > 60 && fh > 50) {
+    if ((seed % 3) !== 0) drawPlant(ctx, fx + 4, fy + 4, 1);
+    if ((seed % 4) !== 0) drawPlant(ctx, fx + fw - 10, fy + fh - 14, 1);
+  }
+
+  switch(ft) {
+    case 'gallery': {
+      // Paintings on walls — top and bottom walls
+      const np = 4 + (seed % 4);
+      for (let i = 0; i < np; i++) {
+        const px = fx + seededRand(seed, i * 2) * (fw - 24);
+        const wallY = (i < np / 2) ? fy + 2 : fy + fh - 20;
+        drawFurnitureShadow(ctx, px, wallY, 22, 18);
+        ctx.fillStyle = '#2a2a2a'; ctx.fillRect(px, wallY, 22, 18);
+        ctx.fillStyle = '#8a7a40'; ctx.fillRect(px + 1, wallY + 1, 20, 16);
+        ctx.fillStyle = ['#8b4513','#2f4f4f','#4a0e4e','#1a3a5c','#5c3a1a','#3a5c1a','#5c1a3a'][(seed + i) % 7];
+        ctx.fillRect(px + 3, wallY + 3, 16, 12);
+        ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fillRect(px + 3, wallY + 3, 8, 6);
+      }
+      // Velvet rope barriers
+      for (let i = 0; i < 3; i++) {
+        const rx = fx + 10 + seededRand(seed, 20 + i) * (fw - 50);
+        const ry = fy + fh * 0.35 + i * 20;
+        ctx.fillStyle = '#997733'; ctx.fillRect(rx, ry, 4, 10); ctx.fillRect(rx + 30, ry, 4, 10);
+        ctx.strokeStyle = '#c04040'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(rx + 2, ry + 3); ctx.quadraticCurveTo(rx + 17, ry + 8, rx + 32, ry + 3); ctx.stroke();
+      }
+      // Display benches in center
+      for (let i = 0; i < 2; i++) {
+        const bx = fx + seededRand(seed, 10 + i) * (fw - 36) + 5;
+        drawFurnitureShadow(ctx, bx, fy + fh * 0.55, 30, 10);
+        ctx.fillStyle = '#5c4033'; ctx.fillRect(bx, fy + fh * 0.55, 30, 10);
+        ctx.fillStyle = '#6b4f3a'; ctx.fillRect(bx + 1, fy + fh * 0.55 + 1, 28, 4);
+        ctx.fillStyle = '#4a3525'; ctx.fillRect(bx + 2, fy + fh * 0.55 + 10, 3, 4); ctx.fillRect(bx + 25, fy + fh * 0.55 + 10, 3, 4);
+      }
+      // Display pedestals with items
+      for (let i = 0; i < 2; i++) {
+        const dx = fx + fw * 0.2 + i * fw * 0.4, dy = fy + fh * 0.3;
+        drawFurnitureShadow(ctx, dx, dy, 16, 20);
+        ctx.fillStyle = '#888'; ctx.fillRect(dx, dy, 16, 20);
+        ctx.fillStyle = '#999'; ctx.fillRect(dx + 1, dy + 1, 14, 18);
+        ctx.fillStyle = ['#c8a040','#40a0c8'][(seed + i) % 2]; ctx.fillRect(dx + 4, dy + 2, 8, 8);
+      }
+      // Track lighting dots on ceiling
+      for (let i = 0; i < 5; i++) {
+        ctx.fillStyle = 'rgba(255,255,200,0.12)';
+        ctx.beginPath(); ctx.arc(fx + 15 + i * (fw / 5), fy + 1, 3, 0, Math.PI * 2); ctx.fill();
+      }
+      break;
+    }
+    case 'dining': {
+      // Rug under dining area
+      ctx.fillStyle = 'rgba(90,50,30,0.12)';
+      ctx.fillRect(fx + 10, fy + 10, fw - 20, fh - 20);
+      // Grid of tables
+      const cols = Math.max(2, Math.floor(fw / 50));
+      const rows = Math.max(2, Math.floor(fh / 45));
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const tx = fx + 8 + c * (fw / cols), ty = fy + 8 + r * (fh / rows);
+        drawFurnitureShadow(ctx, tx, ty, 24, 18);
+        ctx.fillStyle = '#5c4033'; ctx.fillRect(tx, ty, 24, 18);
+        ctx.fillStyle = '#6b4f3a'; ctx.fillRect(tx + 1, ty + 1, 22, 16);
+        ctx.strokeStyle = '#5c4033'; ctx.lineWidth = 0.5;
+        for (let g = 0; g < 3; g++) { ctx.beginPath(); ctx.moveTo(tx + 2, ty + 4 + g * 5); ctx.lineTo(tx + 22, ty + 4 + g * 5); ctx.stroke(); }
+        ctx.fillStyle = '#3a3a3a';
+        ctx.fillRect(tx - 7, ty + 4, 6, 10); ctx.fillRect(tx + 25, ty + 4, 6, 10);
+        ctx.fillRect(tx + 7, ty - 7, 10, 6); ctx.fillRect(tx + 7, ty + 19, 10, 6);
+        ctx.fillStyle = '#4a4a4a';
+        ctx.fillRect(tx - 7, ty + 4, 6, 3); ctx.fillRect(tx + 25, ty + 4, 6, 3);
+        // Plate/napkin on table
+        ctx.fillStyle = '#ddd'; ctx.beginPath(); ctx.arc(tx + 12, ty + 9, 4, 0, Math.PI * 2); ctx.fill();
+      }
+      // Menu board on wall
+      drawFurnitureShadow(ctx, fx + fw - 22, fy + 2, 18, 12);
+      ctx.fillStyle = '#2a2a2a'; ctx.fillRect(fx + fw - 22, fy + 2, 18, 12);
+      ctx.fillStyle = '#ffd700'; ctx.fillRect(fx + fw - 20, fy + 4, 14, 2);
+      ctx.fillStyle = '#fff'; ctx.fillRect(fx + fw - 20, fy + 8, 10, 1);
+      ctx.fillRect(fx + fw - 20, fy + 10, 8, 1);
+      // Condiment stand
+      ctx.fillStyle = '#888'; ctx.fillRect(fx + 4, fy + fh - 14, 12, 10);
+      ctx.fillStyle = '#c04040'; ctx.fillRect(fx + 5, fy + fh - 12, 3, 6);
+      ctx.fillStyle = '#cc0'; ctx.fillRect(fx + 9, fy + fh - 12, 3, 6);
+      break;
+    }
+    case 'bar': {
+      // L-shaped bar counter
+      drawFurnitureShadow(ctx, fx, fy + fh * 0.15, fw * 0.75, 14);
+      ctx.fillStyle = '#5c3a1a'; ctx.fillRect(fx, fy + fh * 0.15, fw * 0.75, 14);
+      ctx.fillStyle = '#6b4a2a'; ctx.fillRect(fx + 1, fy + fh * 0.15 + 1, fw * 0.75 - 2, 12);
+      ctx.fillStyle = '#5c3a1a'; ctx.fillRect(fx + fw * 0.7, fy + fh * 0.15, 14, fh * 0.4);
+      ctx.fillStyle = '#6b4a2a'; ctx.fillRect(fx + fw * 0.7 + 1, fy + fh * 0.15 + 1, 12, fh * 0.4 - 2);
+      // Bar stools
+      for (let i = 0; i < Math.min(7, Math.floor(fw / 18)); i++) {
+        drawFurnitureShadow(ctx, fx + i * 18 + 4, fy + fh * 0.15 + 16, 10, 10);
+        ctx.fillStyle = '#333'; ctx.fillRect(fx + i * 18 + 4, fy + fh * 0.15 + 16, 10, 10);
+        ctx.fillStyle = '#444'; ctx.beginPath(); ctx.arc(fx + i * 18 + 9, fy + fh * 0.15 + 21, 4, 0, Math.PI * 2); ctx.fill();
+      }
+      // Bottle shelf (two rows)
+      for (let row = 0; row < 2; row++) {
+        ctx.fillStyle = '#2a2a2a'; ctx.fillRect(fx, fy + row * 13, fw * 0.65, 12);
+        ctx.fillStyle = '#333'; ctx.fillRect(fx + 1, fy + 1 + row * 13, fw * 0.65 - 2, 10);
+        for (let i = 0; i < Math.min(9, Math.floor(fw * 0.65 / 11)); i++) {
+          const bc2 = ['#2a5e3a','#5e2a2a','#2a3a5e','#5e5e2a','#5e2a5e','#2a5e5e','#5e3a2a','#3a5e2a','#5e3a5e'][(seed + i + row) % 9];
+          ctx.fillStyle = bc2; ctx.fillRect(fx + 4 + i * 11, fy + 2 + row * 13, 5, 8);
+          ctx.fillStyle = lighten(bc2, 0.2); ctx.fillRect(fx + 4 + i * 11, fy + 2 + row * 13, 5, 2);
+        }
+      }
+      // Cocktail tables in seating area
+      for (let i = 0; i < 3; i++) {
+        const tx = fx + seededRand(seed, 30 + i) * (fw * 0.5) + 4;
+        const ty = fy + fh * 0.6 + seededRand(seed, 33 + i) * (fh * 0.25);
+        drawFurnitureShadow(ctx, tx, ty, 14, 14);
+        ctx.fillStyle = '#4a3a2a'; ctx.beginPath(); ctx.arc(tx + 7, ty + 7, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#5a4a3a'; ctx.beginPath(); ctx.arc(tx + 7, ty + 7, 5, 0, Math.PI * 2); ctx.fill();
+      }
+      // Pool table
+      if (fw > 60 && fh > 50) {
+        const ptx = fx + fw * 0.1, pty = fy + fh * 0.65;
+        drawFurnitureShadow(ctx, ptx, pty, 40, 24);
+        ctx.fillStyle = '#3a2a1a'; ctx.fillRect(ptx, pty, 40, 24);
+        ctx.fillStyle = '#1a6a3a'; ctx.fillRect(ptx + 2, pty + 2, 36, 20);
+        // Balls
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ptx + 12, pty + 12, 2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e53935'; ctx.beginPath(); ctx.arc(ptx + 25, pty + 10, 2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(ptx + 28, pty + 14, 2, 0, Math.PI * 2); ctx.fill();
+      }
+      // TV screens on walls
+      for (let i = 0; i < 2; i++) {
+        ctx.fillStyle = '#222'; ctx.fillRect(fx + fw * 0.75 + 2, fy + 4 + i * 24, 16, 10);
+        ctx.fillStyle = '#2a4a6a'; ctx.fillRect(fx + fw * 0.75 + 3, fy + 5 + i * 24, 14, 8);
+      }
+      // Dart board
+      ctx.fillStyle = '#5a3a1a'; ctx.beginPath(); ctx.arc(fx + fw - 8, fy + fh * 0.5, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#c04040'; ctx.beginPath(); ctx.arc(fx + fw - 8, fy + fh * 0.5, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1a5a3a'; ctx.beginPath(); ctx.arc(fx + fw - 8, fy + fh * 0.5, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#c04040'; ctx.beginPath(); ctx.arc(fx + fw - 8, fy + fh * 0.5, 1.5, 0, Math.PI * 2); ctx.fill();
+      break;
+    }
+    case 'shop': {
+      // More shelf rows filling the space
+      const ns = 4 + (seed % 3);
+      for (let i = 0; i < ns; i++) {
+        const sy = fy + i * (fh / ns) + 4;
+        drawFurnitureShadow(ctx, fx, sy, fw * 0.7, 12);
+        ctx.fillStyle = '#3a3a3a'; ctx.fillRect(fx, sy, fw * 0.7, 12);
+        ctx.fillStyle = '#4a4a4a'; ctx.fillRect(fx + 1, sy + 1, fw * 0.7 - 2, 10);
+        for (let j = 0; j < Math.min(10, Math.floor(fw * 0.7 / 10)); j++) {
+          ctx.fillStyle = ['#a44','#4a4','#44a','#aa4','#a4a','#4aa','#a84','#48a','#8a4','#84a'][(seed + i + j) % 10];
+          ctx.fillRect(fx + 3 + j * 10, sy + 3, 7, 6);
+        }
+      }
+      // Display mannequins
+      for (let i = 0; i < 2; i++) {
+        const mx = fx + fw * 0.75 + 4, my = fy + 10 + i * 40;
+        drawFurnitureShadow(ctx, mx, my, 10, 22);
+        ctx.fillStyle = '#c8b8a8'; ctx.fillRect(mx + 2, my, 6, 6);
+        ctx.fillStyle = '#888'; ctx.fillRect(mx, my + 7, 10, 15);
+        ctx.fillStyle = '#777'; ctx.fillRect(mx + 2, my + 22, 6, 4);
+      }
+      // Promotional sign
+      drawFurnitureShadow(ctx, fx + fw * 0.3, fy + 1, 28, 10);
+      ctx.fillStyle = '#c04040'; ctx.fillRect(fx + fw * 0.3, fy + 1, 28, 10);
+      ctx.fillStyle = '#fff'; ctx.font = '5px sans-serif'; ctx.fillText('SALE', fx + fw * 0.3 + 4, fy + 8);
+      // Cash register
+      drawFurnitureShadow(ctx, fx + fw - 24, fy + fh - 20, 22, 16);
+      ctx.fillStyle = '#555'; ctx.fillRect(fx + fw - 24, fy + fh - 20, 22, 16);
+      ctx.fillStyle = '#333'; ctx.fillRect(fx + fw - 22, fy + fh - 18, 10, 8);
+      ctx.fillStyle = '#4a4'; ctx.fillRect(fx + fw - 21, fy + fh - 17, 8, 6);
+      // Shopping cart
+      ctx.fillStyle = '#888'; ctx.fillRect(fx + fw - 16, fy + 4, 12, 8);
+      ctx.strokeStyle = '#999'; ctx.lineWidth = 1; ctx.strokeRect(fx + fw - 16, fy + 4, 12, 8);
+      ctx.fillStyle = '#666'; ctx.beginPath(); ctx.arc(fx + fw - 13, fy + 14, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(fx + fw - 7, fy + 14, 2, 0, Math.PI * 2); ctx.fill();
+      break;
+    }
+    case 'medical': {
+      const nb = 3 + (seed % 2);
+      for (let i = 0; i < nb; i++) {
+        const bx = fx + (i % 2) * (fw * 0.5) + 4, by = fy + Math.floor(i / 2) * (fh * 0.45) + 8;
+        drawFurnitureShadow(ctx, bx, by, 34, 18);
+        ctx.fillStyle = '#ccc'; ctx.fillRect(bx, by, 34, 18);
+        ctx.fillStyle = '#eee'; ctx.fillRect(bx + 1, by + 1, 10, 16);
+        ctx.fillStyle = '#7cacec'; ctx.fillRect(bx + 12, by + 2, 20, 14);
+        ctx.fillStyle = '#6b9cdc'; ctx.fillRect(bx + 12, by + 2, 20, 4);
+        // Monitor on stand with ECG
+        drawFurnitureShadow(ctx, bx + 36, by + 2, 10, 14);
+        ctx.fillStyle = '#444'; ctx.fillRect(bx + 36, by + 2, 10, 14);
+        ctx.fillStyle = '#2a4a2a'; ctx.fillRect(bx + 37, by + 3, 8, 8);
+        ctx.strokeStyle = '#4caf50'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(bx + 38, by + 7); ctx.lineTo(bx + 40, by + 5); ctx.lineTo(bx + 42, by + 9); ctx.lineTo(bx + 44, by + 7); ctx.stroke();
+        // IV drip stand
+        ctx.fillStyle = '#999'; ctx.fillRect(bx - 6, by + 2, 2, 16);
+        ctx.fillStyle = '#aaa'; ctx.fillRect(bx - 8, by, 6, 2);
+        ctx.fillStyle = '#cce8ff'; ctx.fillRect(bx - 7, by - 6, 4, 6);
+      }
+      // Curtain dividers
+      ctx.setLineDash([4, 4]); ctx.strokeStyle = '#5577aa'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(fx + fw * 0.5, fy); ctx.lineTo(fx + fw * 0.5, fy + fh); ctx.stroke();
+      if (fh > 80) { ctx.beginPath(); ctx.moveTo(fx, fy + fh * 0.5); ctx.lineTo(fx + fw * 0.5, fy + fh * 0.5); ctx.stroke(); }
+      ctx.setLineDash([]);
+      // Nurse station desk
+      drawFurnitureShadow(ctx, fx + fw * 0.55, fy + fh - 14, fw * 0.35, 12);
+      ctx.fillStyle = '#aaa'; ctx.fillRect(fx + fw * 0.55, fy + fh - 14, fw * 0.35, 12);
+      ctx.fillStyle = '#bbb'; ctx.fillRect(fx + fw * 0.55 + 1, fy + fh - 13, fw * 0.35 - 2, 10);
+      ctx.fillStyle = '#222'; ctx.fillRect(fx + fw * 0.65, fy + fh - 12, 10, 7);
+      ctx.fillStyle = '#335'; ctx.fillRect(fx + fw * 0.65 + 1, fy + fh - 11, 8, 5);
+      // Wheelchair
+      ctx.fillStyle = '#555'; ctx.beginPath(); ctx.arc(fx + fw - 12, fy + fh * 0.6, 6, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#666'; ctx.fillRect(fx + fw - 15, fy + fh * 0.6 - 8, 8, 6);
+      // Hand sanitizer on wall
+      ctx.fillStyle = '#ddd'; ctx.fillRect(fx + 2, fy + 4, 5, 8);
+      ctx.fillStyle = '#4a9a4a'; ctx.fillRect(fx + 3, fy + 5, 3, 5);
+      break;
+    }
+    case 'lounge': {
+      // Rug
+      ctx.fillStyle = 'rgba(60,80,100,0.12)';
+      ctx.fillRect(fx + fw * 0.1, fy + fh * 0.15, fw * 0.8, fh * 0.7);
+      // Sofas — more of them
+      for (let i = 0; i < 3 + (seed % 2); i++) {
+        const sx = fx + seededRand(seed, i * 3) * (fw - 40) + 4, sy = fy + seededRand(seed, i * 3 + 1) * (fh - 22) + 4;
+        drawFurnitureShadow(ctx, sx, sy, 36, 14);
+        ctx.fillStyle = '#3a4a5a'; ctx.fillRect(sx, sy, 36, 14);
+        ctx.fillStyle = '#4a5a6a'; ctx.fillRect(sx + 2, sy + 2, 32, 8);
+        ctx.fillStyle = '#354555'; ctx.fillRect(sx - 3, sy + 1, 4, 12); ctx.fillRect(sx + 35, sy + 1, 4, 12);
+        ctx.strokeStyle = '#3a4a5a'; ctx.lineWidth = 0.5;
+        ctx.beginPath(); ctx.moveTo(sx + 12, sy + 3); ctx.lineTo(sx + 12, sy + 9); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(sx + 24, sy + 3); ctx.lineTo(sx + 24, sy + 9); ctx.stroke();
+      }
+      // Coffee table
+      drawFurnitureShadow(ctx, fx + fw * 0.35, fy + fh * 0.45, 24, 14);
+      ctx.fillStyle = '#5c4033'; ctx.fillRect(fx + fw * 0.35, fy + fh * 0.45, 24, 14);
+      ctx.fillStyle = '#6b4f3a'; ctx.fillRect(fx + fw * 0.35 + 1, fy + fh * 0.45 + 1, 22, 12);
+      ctx.fillStyle = '#a44'; ctx.fillRect(fx + fw * 0.35 + 6, fy + fh * 0.45 + 3, 8, 6);
+      // Vending machine
+      drawFurnitureShadow(ctx, fx + fw - 16, fy + fh - 26, 14, 22);
+      ctx.fillStyle = '#555'; ctx.fillRect(fx + fw - 16, fy + fh - 26, 14, 22);
+      ctx.fillStyle = '#2a5a9a'; ctx.fillRect(fx + fw - 15, fy + fh - 25, 12, 10);
+      ctx.fillStyle = '#4a7aba'; ctx.fillRect(fx + fw - 14, fy + fh - 24, 10, 4);
+      // Water cooler
+      drawFurnitureShadow(ctx, fx + 4, fy + fh - 18, 8, 14);
+      ctx.fillStyle = '#88b'; ctx.fillRect(fx + 4, fy + fh - 18, 8, 14);
+      ctx.fillStyle = '#aad'; ctx.fillRect(fx + 5, fy + fh - 17, 6, 6);
+      // TV on wall
+      drawFurnitureShadow(ctx, fx + fw * 0.4, fy + 2, 26, 14);
+      ctx.fillStyle = '#222'; ctx.fillRect(fx + fw * 0.4, fy + 2, 26, 14);
+      ctx.fillStyle = '#335'; ctx.fillRect(fx + fw * 0.4 + 2, fy + 4, 22, 10);
+      // Coat hooks on wall
+      for (let i = 0; i < 4; i++) {
+        ctx.fillStyle = '#777'; ctx.fillRect(fx + 4 + i * 8, fy + 2, 3, 5);
+      }
+      // Info desk
+      drawFurnitureShadow(ctx, fx + fw - 18, fy + 4, 14, 10);
+      ctx.fillStyle = '#4a3a2a'; ctx.fillRect(fx + fw - 18, fy + 4, 14, 10);
+      break;
+    }
+    case 'office': {
+      // Rows of desks
+      const dCols = Math.max(2, Math.floor(fw / 44));
+      const dRows = Math.max(1, Math.floor(fh / 50));
+      for (let r = 0; r < dRows; r++) for (let c = 0; c < dCols; c++) {
+        const dx = fx + 4 + c * (fw / dCols), dy = fy + 6 + r * (fh / dRows);
+        drawFurnitureShadow(ctx, dx, dy, 30, 16);
+        ctx.fillStyle = '#5c4a33'; ctx.fillRect(dx, dy, 30, 16);
+        ctx.fillStyle = '#6b5a43'; ctx.fillRect(dx + 1, dy + 1, 28, 14);
+        ctx.fillStyle = '#222'; ctx.fillRect(dx + 10, dy + 2, 14, 10);
+        ctx.fillStyle = '#2a3a5a'; ctx.fillRect(dx + 11, dy + 3, 12, 8);
+        ctx.fillStyle = 'rgba(80,120,200,0.12)'; ctx.fillRect(dx + 6, dy - 2, 22, 4);
+        drawFurnitureShadow(ctx, dx + 8, dy + 18, 14, 12);
+        ctx.fillStyle = '#333'; ctx.fillRect(dx + 8, dy + 18, 14, 12);
+        ctx.fillStyle = '#444'; ctx.fillRect(dx + 9, dy + 19, 12, 6);
+      }
+      // Filing cabinet
+      drawFurnitureShadow(ctx, fx + fw - 14, fy, 12, 24);
+      ctx.fillStyle = '#555'; ctx.fillRect(fx + fw - 14, fy, 12, 24);
+      ctx.fillStyle = '#666'; ctx.fillRect(fx + fw - 13, fy + 1, 10, 7);
+      ctx.fillStyle = '#666'; ctx.fillRect(fx + fw - 13, fy + 9, 10, 7);
+      ctx.fillStyle = '#666'; ctx.fillRect(fx + fw - 13, fy + 17, 10, 6);
+      ctx.fillStyle = '#888'; ctx.fillRect(fx + fw - 10, fy + 4, 4, 1); ctx.fillRect(fx + fw - 10, fy + 12, 4, 1); ctx.fillRect(fx + fw - 10, fy + 20, 4, 1);
+      // Printer/copier
+      drawFurnitureShadow(ctx, fx, fy + fh - 18, 16, 14);
+      ctx.fillStyle = '#666'; ctx.fillRect(fx, fy + fh - 18, 16, 14);
+      ctx.fillStyle = '#777'; ctx.fillRect(fx + 1, fy + fh - 17, 14, 6);
+      ctx.fillStyle = '#ddd'; ctx.fillRect(fx + 3, fy + fh - 10, 10, 2);
+      // Whiteboard on wall
+      drawFurnitureShadow(ctx, fx + fw * 0.3, fy + 1, fw * 0.35, 10);
+      ctx.fillStyle = '#ddd'; ctx.fillRect(fx + fw * 0.3, fy + 1, fw * 0.35, 10);
+      ctx.strokeStyle = '#bbb'; ctx.lineWidth = 1; ctx.strokeRect(fx + fw * 0.3, fy + 1, fw * 0.35, 10);
+      ctx.fillStyle = '#3a7aba'; ctx.fillRect(fx + fw * 0.32, fy + 3, 12, 1);
+      ctx.fillStyle = '#c04040'; ctx.fillRect(fx + fw * 0.32, fy + 6, 18, 1);
+      // Waste bin
+      ctx.fillStyle = '#444'; ctx.fillRect(fx + fw - 10, fy + fh - 10, 8, 8);
+      ctx.fillStyle = '#555'; ctx.fillRect(fx + fw - 9, fy + fh - 9, 6, 3);
+      break;
+    }
+    case 'library': {
+      const cols = Math.min(4, Math.floor(fw / 36));
+      for (let i = 0; i < cols; i++) {
+        const bx = fx + i * (fw / cols) + 2;
+        const bw = fw / cols - 8;
+        drawFurnitureShadow(ctx, bx, fy, bw, fh * 0.35);
+        ctx.fillStyle = '#4a3525'; ctx.fillRect(bx, fy, bw, fh * 0.35);
+        // Shelves
+        for (let s = 0; s < 3; s++) {
+          ctx.fillStyle = '#5c4033'; ctx.fillRect(bx, fy + s * (fh * 0.35 / 3), bw, 2);
+        }
+        // Books
+        for (let j = 0; j < Math.min(8, Math.floor(bw / 5)); j++) {
+          ctx.fillStyle = ['#a33','#3a3','#33a','#aa3','#3aa','#a3a','#a63','#6a3'][j % 8];
+          ctx.fillRect(bx + 2 + j * 5, fy + 3, 4, fh * 0.35 - 8);
+        }
+      }
+      // Reading tables
+      for (let i = 0; i < 2; i++) {
+        const tx = fx + i * (fw * 0.5) + 10, ty = fy + fh * 0.55;
+        drawFurnitureShadow(ctx, tx, ty, 34, 16);
+        ctx.fillStyle = '#5c4a33'; ctx.fillRect(tx, ty, 34, 16);
+        ctx.fillStyle = '#6b5a43'; ctx.fillRect(tx + 1, ty + 1, 32, 14);
+        // Open book
+        ctx.fillStyle = '#ddd'; ctx.fillRect(tx + 10, ty + 4, 14, 8);
+        ctx.fillStyle = '#ccc'; ctx.fillRect(tx + 16, ty + 4, 1, 8);
+        // Chairs
+        ctx.fillStyle = '#3a3a3a'; ctx.fillRect(tx + 10, ty - 7, 12, 6); ctx.fillRect(tx + 10, ty + 17, 12, 6);
+      }
+      break;
+    }
+    case 'lab': {
+      for (let i = 0; i < Math.min(4, Math.floor(fw / 36)); i++) {
+        for (let j = 0; j < 2; j++) {
+          const dx = fx + i * 36 + 2, dy = fy + j * (fh * 0.5) + 4;
+          drawFurnitureShadow(ctx, dx, dy, 30, 14);
+          ctx.fillStyle = '#555'; ctx.fillRect(dx, dy, 30, 14);
+          ctx.fillStyle = '#666'; ctx.fillRect(dx + 1, dy + 1, 28, 12);
+          // Monitor
+          ctx.fillStyle = '#222'; ctx.fillRect(dx + 8, dy + 2, 16, 10);
+          ctx.fillStyle = '#1a3a2a'; ctx.fillRect(dx + 9, dy + 3, 14, 8);
+          // Screen glow
+          ctx.fillStyle = 'rgba(0,200,100,0.1)'; ctx.fillRect(dx + 4, dy - 2, 24, 4);
+        }
+      }
+      break;
+    }
+    case 'seats': {
+      const nr = 3 + (seed % 3);
+      for (let i = 0; i < nr; i++) {
+        const ry = fy + i * (fh / nr) + 2;
+        for (let j = 0; j < Math.min(8, Math.floor(fw / 16)); j++) {
+          drawFurnitureShadow(ctx, fx + j * 16, ry, 12, 10);
+          ctx.fillStyle = '#3a3a3a'; ctx.fillRect(fx + j * 16, ry, 12, 10);
+          ctx.fillStyle = '#4a4a4a'; ctx.fillRect(fx + j * 16 + 1, ry + 1, 10, 5);
+          // Seat back
+          ctx.fillStyle = '#333'; ctx.fillRect(fx + j * 16 + 1, ry + 7, 10, 3);
+        }
+      }
+      break;
+    }
+    case 'counter': {
+      // L-shaped service counter
+      drawFurnitureShadow(ctx, fx, fy + fh * 0.25, fw * 0.8, 14);
+      ctx.fillStyle = '#555'; ctx.fillRect(fx, fy + fh * 0.25, fw * 0.8, 14);
+      ctx.fillStyle = '#666'; ctx.fillRect(fx + 1, fy + fh * 0.25 + 1, fw * 0.8 - 2, 12);
+      // Counter extension
+      ctx.fillStyle = '#555'; ctx.fillRect(fx + fw * 0.75, fy + fh * 0.25, 14, fh * 0.3);
+      // Queue barriers
+      ctx.strokeStyle = '#886'; ctx.lineWidth = 1.5;
+      for (let i = 0; i < 3; i++) {
+        const ry = fy + fh * 0.55 + i * 18;
+        ctx.beginPath(); ctx.moveTo(fx + 10, ry); ctx.lineTo(fx + fw - 10, ry); ctx.stroke();
+        // Stanchions
+        ctx.fillStyle = '#886'; ctx.fillRect(fx + 8, ry - 3, 5, 6); ctx.fillRect(fx + fw - 13, ry - 3, 5, 6);
+      }
+      break;
+    }
+    case 'outdoor': {
+      // Lounge chairs
+      for (let i = 0; i < 3; i++) {
+        const cx = fx + seededRand(seed, i) * (fw - 28) + 4, cy = fy + seededRand(seed, i + 10) * (fh - 16) + 4;
+        drawFurnitureShadow(ctx, cx, cy, 26, 12);
+        ctx.fillStyle = '#5a7a5a'; ctx.fillRect(cx, cy, 26, 12);
+        ctx.fillStyle = '#6b8a6b'; ctx.fillRect(cx + 1, cy + 1, 24, 10);
+      }
+      // Trees
+      for (let i = 0; i < 3; i++) {
+        const tx = fx + seededRand(seed, i + 20) * (fw - 20) + 4, ty = fy + seededRand(seed, i + 22) * (fh - 20) + 4;
+        drawFurnitureShadow(ctx, tx - 2, ty - 4, 16, 18);
+        ctx.fillStyle = '#3a2a1a'; ctx.fillRect(tx + 4, ty + 6, 5, 10);
+        ctx.fillStyle = '#2e6e2e'; ctx.beginPath(); ctx.arc(tx + 6, ty + 3, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#3a8a3a'; ctx.beginPath(); ctx.arc(tx + 6, ty + 1, 5, 0, Math.PI * 2); ctx.fill();
+      }
+      // Water feature (if pool)
+      if (nm.includes('pool') || nm.includes('water')) {
+        drawFurnitureShadow(ctx, fx + fw * 0.2, fy + fh * 0.3, fw * 0.5, fh * 0.4);
+        ctx.fillStyle = '#1a4a6a'; ctx.fillRect(fx + fw * 0.2, fy + fh * 0.3, fw * 0.5, fh * 0.4);
+        ctx.fillStyle = '#2a5a7a'; ctx.fillRect(fx + fw * 0.2 + 2, fy + fh * 0.3 + 2, fw * 0.5 - 4, fh * 0.4 - 4);
+        ctx.fillStyle = 'rgba(100,180,255,0.15)';
+        ctx.fillRect(fx + fw * 0.2 + 4, fy + fh * 0.3 + 4, fw * 0.25, fh * 0.2);
+      }
+      break;
+    }
+    case 'kitchen': {
+      // Stove
+      drawFurnitureShadow(ctx, fx, fy, 24, 20);
+      ctx.fillStyle = '#555'; ctx.fillRect(fx, fy, 24, 20);
+      ctx.fillStyle = '#444'; ctx.fillRect(fx + 2, fy + 2, 8, 8); ctx.fillRect(fx + 14, fy + 2, 8, 8);
+      ctx.fillStyle = '#333'; ctx.beginPath(); ctx.arc(fx + 6, fy + 6, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(fx + 18, fy + 6, 3, 0, Math.PI * 2); ctx.fill();
+      // Counter
+      drawFurnitureShadow(ctx, fx + 28, fy, fw - 32, 14);
+      ctx.fillStyle = '#ddd'; ctx.fillRect(fx + 28, fy, fw - 32, 14);
+      ctx.fillStyle = '#ccc'; ctx.fillRect(fx + 29, fy + 1, fw - 34, 12);
+      // Fridge
+      drawFurnitureShadow(ctx, fx + fw - 16, fy, 14, 28);
+      ctx.fillStyle = '#bbb'; ctx.fillRect(fx + fw - 16, fy, 14, 28);
+      ctx.fillStyle = '#ccc'; ctx.fillRect(fx + fw - 15, fy + 1, 12, 12);
+      ctx.fillStyle = '#aaa'; ctx.fillRect(fx + fw - 15, fy + 14, 12, 13);
+      ctx.fillStyle = '#999'; ctx.fillRect(fx + fw - 10, fy + 6, 2, 4); ctx.fillRect(fx + fw - 10, fy + 20, 2, 4);
+      break;
+    }
+    case 'restroom': {
+      // Stalls
+      for (let i = 0; i < Math.min(4, Math.floor(fw / 22)); i++) {
+        drawFurnitureShadow(ctx, fx + i * 22, fy, 18, 22);
+        ctx.fillStyle = '#444'; ctx.fillRect(fx + i * 22, fy, 18, 22);
+        ctx.fillStyle = '#555'; ctx.fillRect(fx + i * 22 + 1, fy + 1, 16, 20);
+        // Door
+        ctx.fillStyle = '#4a4a4a'; ctx.fillRect(fx + i * 22 + 3, fy + 14, 12, 7);
+        ctx.fillStyle = '#666'; ctx.fillRect(fx + i * 22 + 8, fy + 17, 2, 2);
+      }
+      // Sinks
+      for (let i = 0; i < Math.min(3, Math.floor(fw / 16)); i++) {
+        drawFurnitureShadow(ctx, fx + i * 16 + 4, fy + fh - 14, 12, 10);
+        ctx.fillStyle = '#88a'; ctx.fillRect(fx + i * 16 + 4, fy + fh - 14, 12, 10);
+        ctx.fillStyle = '#99b'; ctx.fillRect(fx + i * 16 + 5, fy + fh - 13, 10, 8);
+        // Faucet
+        ctx.fillStyle = '#aaa'; ctx.fillRect(fx + i * 16 + 9, fy + fh - 16, 2, 4);
+      }
+      break;
+    }
+    case 'entrance': {
+      // Welcome mat
+      ctx.fillStyle = '#6a5a4a'; ctx.fillRect(fx + fw * 0.3, fy + fh * 0.7, fw * 0.4, 10);
+      ctx.fillStyle = '#7a6a5a'; ctx.fillRect(fx + fw * 0.3 + 1, fy + fh * 0.7 + 1, fw * 0.4 - 2, 8);
+      // Info/reception desk
+      drawFurnitureShadow(ctx, fx + fw * 0.2, fy + fh * 0.35, fw * 0.6, 14);
+      ctx.fillStyle = '#4a3a2a'; ctx.fillRect(fx + fw * 0.2, fy + fh * 0.35, fw * 0.6, 14);
+      ctx.fillStyle = '#5a4a3a'; ctx.fillRect(fx + fw * 0.2 + 1, fy + fh * 0.35 + 1, fw * 0.6 - 2, 12);
+      // Monitor on desk
+      ctx.fillStyle = '#222'; ctx.fillRect(fx + fw * 0.45, fy + fh * 0.35 + 2, 12, 8);
+      ctx.fillStyle = '#335'; ctx.fillRect(fx + fw * 0.45 + 1, fy + fh * 0.35 + 3, 10, 6);
+      // Directory board
+      drawFurnitureShadow(ctx, fx + fw * 0.3, fy + 4, fw * 0.4, 18);
+      ctx.fillStyle = '#2a3a5a'; ctx.fillRect(fx + fw * 0.3, fy + 4, fw * 0.4, 18);
+      ctx.fillStyle = '#3a4a6a'; ctx.fillRect(fx + fw * 0.3 + 1, fy + 5, fw * 0.4 - 2, 16);
+      for (let i = 0; i < 4; i++) { ctx.fillStyle = '#5a7a9a'; ctx.fillRect(fx + fw * 0.32, fy + 7 + i * 4, 20, 2); }
+      // Umbrella stand
+      drawFurnitureShadow(ctx, fx + 4, fy + fh * 0.5, 8, 12);
+      ctx.fillStyle = '#555'; ctx.fillRect(fx + 4, fy + fh * 0.5, 8, 12);
+      ctx.fillStyle = '#44a'; ctx.fillRect(fx + 5, fy + fh * 0.5 - 4, 2, 8);
+      ctx.fillStyle = '#a44'; ctx.fillRect(fx + 8, fy + fh * 0.5 - 3, 2, 7);
+      // Automatic door marks (arrows on floor)
+      ctx.fillStyle = 'rgba(255,255,255,0.15)';
+      ctx.beginPath(); ctx.moveTo(fx + fw * 0.5, fy + fh * 0.85); ctx.lineTo(fx + fw * 0.5 - 6, fy + fh * 0.92); ctx.lineTo(fx + fw * 0.5 + 6, fy + fh * 0.92); ctx.fill();
+      break;
+    }
+    case 'arcade': {
+      // More arcade machines
+      const numMachines = Math.min(8, Math.floor((fw * fh) / 400));
+      for (let i = 0; i < numMachines; i++) {
+        const ax = fx + seededRand(seed, i) * (fw - 24) + 4, ay = fy + seededRand(seed, i + 10) * (fh - 28) + 4;
+        drawFurnitureShadow(ctx, ax, ay, 16, 22);
+        ctx.fillStyle = '#2a2a2a'; ctx.fillRect(ax, ay, 16, 22);
+        ctx.fillStyle = ['#a33','#33a','#3a3','#aa3','#a3a','#3aa','#a63','#3a6'][i % 8];
+        ctx.fillRect(ax + 2, ay + 2, 12, 10);
+        ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(ax - 1, ay - 1, 18, 5);
+        ctx.fillStyle = '#555'; ctx.fillRect(ax + 3, ay + 14, 10, 6);
+        ctx.fillStyle = '#e53935'; ctx.beginPath(); ctx.arc(ax + 6, ay + 17, 2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#2196f3'; ctx.beginPath(); ctx.arc(ax + 11, ay + 17, 2, 0, Math.PI * 2); ctx.fill();
+      }
+      // Prize counter
+      drawFurnitureShadow(ctx, fx, fy + fh - 14, fw * 0.5, 12);
+      ctx.fillStyle = '#8a5a2a'; ctx.fillRect(fx, fy + fh - 14, fw * 0.5, 12);
+      ctx.fillStyle = '#9a6a3a'; ctx.fillRect(fx + 1, fy + fh - 13, fw * 0.5 - 2, 10);
+      // Token machine
+      drawFurnitureShadow(ctx, fx + fw - 14, fy + 4, 12, 18);
+      ctx.fillStyle = '#888'; ctx.fillRect(fx + fw - 14, fy + 4, 12, 18);
+      ctx.fillStyle = '#ffd700'; ctx.beginPath(); ctx.arc(fx + fw - 8, fy + 12, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e8c200'; ctx.beginPath(); ctx.arc(fx + fw - 8, fy + 12, 2, 0, Math.PI * 2); ctx.fill();
+      // Neon sign (colored rect)
+      ctx.fillStyle = '#ff00ff44'; ctx.fillRect(fx + 4, fy + 1, 20, 6);
+      ctx.fillStyle = '#00ffff44'; ctx.fillRect(fx + 28, fy + 1, 20, 6);
+      break;
+    }
+    case 'stage': {
+      // Stage platform
+      drawFurnitureShadow(ctx, fx, fy, fw, fh * 0.35);
+      ctx.fillStyle = '#5c3a1a'; ctx.fillRect(fx, fy, fw, fh * 0.35);
+      ctx.fillStyle = '#6b4a2a'; ctx.fillRect(fx + 2, fy + 2, fw - 4, fh * 0.35 - 4);
+      // Stage edge highlight
+      ctx.fillStyle = '#7b5a3a'; ctx.fillRect(fx + 2, fy + fh * 0.35 - 3, fw - 4, 3);
+      // Spotlight circles on stage
+      ctx.fillStyle = 'rgba(255,255,200,0.06)';
+      ctx.beginPath(); ctx.arc(fx + fw * 0.3, fy + fh * 0.15, 20, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(fx + fw * 0.7, fy + fh * 0.15, 20, 0, Math.PI * 2); ctx.fill();
+      // Audience seats
+      for (let i = 0; i < 4; i++) for (let j = 0; j < Math.min(7, Math.floor(fw / 16)); j++) {
+        ctx.fillStyle = (i + j) % 2 === 0 ? '#3a3a3a' : '#353535';
+        ctx.fillRect(fx + j * 16 + 2, fy + fh * 0.5 + i * 16, 12, 12);
+        ctx.fillStyle = '#444'; ctx.fillRect(fx + j * 16 + 3, fy + fh * 0.5 + i * 16 + 1, 10, 5);
+      }
+      break;
+    }
+    case 'ride': {
+      // Track/ride circle
+      ctx.strokeStyle = '#665520'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.ellipse(fx + fw / 2, fy + fh / 2, fw * 0.4, fh * 0.35, 0, 0, Math.PI * 2); ctx.stroke();
+      // Track inner shadow
+      ctx.strokeStyle = 'rgba(0,0,0,0.2)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(fx + fw / 2 + 1, fy + fh / 2 + 1, fw * 0.4, fh * 0.35, 0, 0, Math.PI * 2); ctx.stroke();
+      // Cars on track
+      for (let i = 0; i < 4; i++) {
+        const angle = (seed + i * 1.57) % (Math.PI * 2);
+        const cx = fx + fw / 2 + Math.cos(angle) * fw * 0.38, cy = fy + fh / 2 + Math.sin(angle) * fh * 0.33;
+        drawFurnitureShadow(ctx, cx - 6, cy - 4, 12, 8);
+        ctx.fillStyle = ['#e53935','#2196f3','#ffc107','#4caf50'][i];
+        ctx.fillRect(cx - 6, cy - 4, 12, 8);
+        ctx.fillStyle = lighten(['#e53935','#2196f3','#ffc107','#4caf50'][i], 0.2);
+        ctx.fillRect(cx - 5, cy - 3, 10, 3);
+      }
+      break;
+    }
+    case 'queue': {
+      // Rope barriers with stanchions
+      ctx.strokeStyle = '#776622'; ctx.lineWidth = 2;
+      for (let i = 0; i < 5; i++) {
+        const qy = fy + i * (fh / 5) + 10;
+        const dir = i % 2 === 0;
+        ctx.beginPath();
+        ctx.moveTo(dir ? fx + 10 : fx + fw - 10, qy);
+        ctx.lineTo(dir ? fx + fw - 10 : fx + 10, qy);
+        ctx.stroke();
+        // Stanchions
+        drawFurnitureShadow(ctx, fx + 6, qy - 4, 8, 8);
+        ctx.fillStyle = '#887733'; ctx.fillRect(fx + 6, qy - 4, 8, 8);
+        ctx.fillStyle = '#998844'; ctx.beginPath(); ctx.arc(fx + 10, qy, 3, 0, Math.PI * 2); ctx.fill();
+        drawFurnitureShadow(ctx, fx + fw - 14, qy - 4, 8, 8);
+        ctx.fillStyle = '#887733'; ctx.fillRect(fx + fw - 14, qy - 4, 8, 8);
+        ctx.fillStyle = '#998844'; ctx.beginPath(); ctx.arc(fx + fw - 10, qy, 3, 0, Math.PI * 2); ctx.fill();
+      }
+      break;
+    }
+    case 'info': {
+      // Large display board
+      drawFurnitureShadow(ctx, fx + fw * 0.15, fy + 4, fw * 0.7, fh * 0.35);
+      ctx.fillStyle = '#1a2a3a'; ctx.fillRect(fx + fw * 0.15, fy + 4, fw * 0.7, fh * 0.35);
+      ctx.fillStyle = '#2a3a4a'; ctx.fillRect(fx + fw * 0.15 + 2, fy + 6, fw * 0.7 - 4, fh * 0.35 - 4);
+      // Screen text lines
+      for (let i = 0; i < 4; i++) {
+        ctx.fillStyle = '#4a6a8a';
+        ctx.fillRect(fx + fw * 0.15 + 6, fy + 10 + i * 8, fw * 0.5 * (0.5 + seededRand(seed, i) * 0.5), 3);
+      }
+      // Screen glow
+      ctx.fillStyle = 'rgba(50,100,150,0.08)';
+      ctx.fillRect(fx + fw * 0.1, fy, fw * 0.8, fh * 0.4);
+      // Kiosk
+      drawFurnitureShadow(ctx, fx + 4, fy + fh * 0.55, 18, 24);
+      ctx.fillStyle = '#555'; ctx.fillRect(fx + 4, fy + fh * 0.55, 18, 24);
+      ctx.fillStyle = '#335'; ctx.fillRect(fx + 6, fy + fh * 0.55 + 2, 14, 14);
+      break;
+    }
+    case 'vault': {
+      // Vault door
+      drawFurnitureShadow(ctx, fx + fw * 0.25, fy + 4, fw * 0.5, fh * 0.55);
+      ctx.fillStyle = '#555'; ctx.fillRect(fx + fw * 0.25, fy + 4, fw * 0.5, fh * 0.55);
+      ctx.fillStyle = '#666'; ctx.fillRect(fx + fw * 0.25 + 3, fy + 7, fw * 0.5 - 6, fh * 0.55 - 6);
+      // Vault wheel
+      ctx.strokeStyle = '#999'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(fx + fw * 0.5, fy + fh * 0.28, 10, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#888'; ctx.beginPath(); ctx.arc(fx + fw * 0.5, fy + fh * 0.28, 4, 0, Math.PI * 2); ctx.fill();
+      // Spokes
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2;
+        ctx.beginPath(); ctx.moveTo(fx + fw * 0.5, fy + fh * 0.28);
+        ctx.lineTo(fx + fw * 0.5 + Math.cos(a) * 10, fy + fh * 0.28 + Math.sin(a) * 10);
+        ctx.stroke();
+      }
+      // Safety deposit boxes
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+        ctx.fillStyle = '#4a4a4a'; ctx.fillRect(fx + 4 + c * 14, fy + fh * 0.6 + r * 10, 12, 8);
+        ctx.fillStyle = '#555'; ctx.fillRect(fx + 5 + c * 14, fy + fh * 0.6 + r * 10 + 1, 10, 6);
+      }
+      break;
+    }
+    case 'pharmacy': {
+      // Medicine shelves
+      for (let i = 0; i < Math.min(3, Math.floor(fw / 50)); i++) {
+        const sx = fx + i * (fw / 3) + 2;
+        drawFurnitureShadow(ctx, sx, fy, fw / 3 - 10, fh * 0.4);
+        ctx.fillStyle = '#eee'; ctx.fillRect(sx, fy, fw / 3 - 10, fh * 0.4);
+        ctx.fillStyle = '#ddd'; ctx.fillRect(sx + 1, fy + 1, fw / 3 - 12, fh * 0.4 - 2);
+        // Medicine bottles
+        for (let j = 0; j < 5; j++) {
+          ctx.fillStyle = ['#a33','#33a','#3a3','#ffa','#f5a'][(seed + i + j) % 5];
+          ctx.fillRect(sx + 3 + j * 9, fy + 4, 7, 12);
+          ctx.fillStyle = '#fff'; ctx.fillRect(sx + 4 + j * 9, fy + 8, 5, 4);
+        }
+      }
+      // Dispensing counter
+      drawFurnitureShadow(ctx, fx, fy + fh * 0.6, fw * 0.75, 12);
+      ctx.fillStyle = '#ddd'; ctx.fillRect(fx, fy + fh * 0.6, fw * 0.75, 12);
+      ctx.fillStyle = '#ccc'; ctx.fillRect(fx + 1, fy + fh * 0.6 + 1, fw * 0.75 - 2, 10);
+      break;
+    }
+    default: {
+      // Generic table + chairs
+      drawFurnitureShadow(ctx, fx + fw * 0.3, fy + fh * 0.3, 26, 16);
+      ctx.fillStyle = '#5c4033'; ctx.fillRect(fx + fw * 0.3, fy + fh * 0.3, 26, 16);
+      ctx.fillStyle = '#6b4f3a'; ctx.fillRect(fx + fw * 0.3 + 1, fy + fh * 0.3 + 1, 24, 14);
+      ctx.fillStyle = '#3a3a3a';
+      ctx.fillRect(fx + fw * 0.3 - 8, fy + fh * 0.3 + 3, 7, 10);
+      ctx.fillRect(fx + fw * 0.3 + 27, fy + fh * 0.3 + 3, 7, 10);
+    }
+  }
+}
+
+function drawMinimap(ctx, sim, mapData, cam, cw, ch) {
+  const mmW = 160, mmH = 120, mmX = 8, mmY = ch - mmH - 8;
+  const sx = mmW / MAP_W, sy = mmH / MAP_H;
+  ctx.fillStyle = 'rgba(13,13,13,0.85)'; ctx.fillRect(mmX - 2, mmY - 2, mmW + 4, mmH + 4);
+  ctx.fillStyle = '#111'; ctx.fillRect(mmX, mmY, mmW, mmH);
+  for (const r of mapData.rooms) { ctx.fillStyle = r.color; ctx.fillRect(mmX + r.x * sx, mmY + r.y * sy, r.w * sx, r.h * sy); }
+  ctx.fillStyle = '#fff8';
+  for (const a of sim.agents) ctx.fillRect(mmX + a.x * MAP_W * sx, mmY + a.y * MAP_H * sy, 1.5, 1.5);
+  const vx = cam.x * sx, vy = cam.y * sy, vw = (cw / cam.zoom) * sx, vh = (ch / cam.zoom) * sy;
+  ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 1.5; ctx.strokeRect(mmX + vx, mmY + vy, vw, vh);
+  // Label
+  ctx.fillStyle = '#ffd70088'; ctx.font = '6px "Press Start 2P"'; ctx.fillText('MAP', mmX + 4, mmY + 10);
+}
+
+// ═══════════════════════════════════════════════════
+// AGENT
+// ═══════════════════════════════════════════════════
+const STATES = ['entering','exploring','experiencing','queuing','seekingInfo','satisfied','frustrated','exiting'];
+
+class Agent {
+  constructor(venueData, index, config) {
+    const arch = pick(venueData.archetypes);
+    this.name = pick(NAMES);
+    this.archetype = arch.name;
+    this.patience = arch.patience + rand(-1,1);
+    this.techComfort = arch.techComfort + rand(-1,1);
+    this.speed = arch.speed * rand(0.8, 1.2);
+    this.mood = clamp(rand(4, 7), 1, 10);
+    this.state = 'entering';
+    this.need = pick(venueData.needs);
+    this.dialogueHistory = [];
+    this.stateTimer = 0;
+    this.zonesVisited = 0;
+    this.waitTime = 0;
+
+    // Position - start near entrance
+    const entrance = venueData.zones[0];
+    this.x = entrance.rx + entrance.rw * rand(0.2, 0.8);
+    this.y = entrance.ry + entrance.rh * rand(0.2, 0.8);
+    this.tx = this.x;
+    this.ty = this.y;
+    this.prevX = this.x;
+    this.prevY = this.y;
+    this.currentZoneId = entrance.id;
+    this.look = getArchetypeLook(this.archetype);
+    this.walkFrame = 0;
+    this.waypoints = [];
+    this.waypointIndex = 0;
+  }
+
+  pickTarget(venueData, sim) {
+    let zone;
+    switch(this.state) {
+      case 'entering':
+        zone = venueData.zones[0];
+        break;
+      case 'exploring':
+      case 'experiencing':
+        zone = pick(venueData.zones);
+        break;
+      case 'queuing':
+      case 'seekingInfo':
+        zone = venueData.zones.length > 1 ? venueData.zones[1] : venueData.zones[0];
+        const infoZones = venueData.zones.filter(z =>
+          z.id.includes('info') || z.id.includes('service') || z.id.includes('reception') || z.id.includes('counter'));
+        if (infoZones.length > 0) zone = pick(infoZones);
+        break;
+      case 'satisfied':
+        zone = pick(venueData.zones);
+        break;
+      case 'frustrated':
+        zone = pick(venueData.zones.slice(0, 3));
+        break;
+      case 'exiting':
+        zone = venueData.zones[0];
+        break;
+      default:
+        zone = pick(venueData.zones);
+    }
+    const finalX = zone.rx + zone.rw * rand(0.15, 0.85);
+    const finalY = zone.ry + zone.rh * rand(0.15, 0.85);
+    const prevZone = this.currentZoneId;
+    this.currentZoneId = zone.id;
+
+    // Compute waypoints through doors if map data available
+    if (sim && sim.mapData && prevZone && prevZone !== zone.id) {
+      const path = bfsPath(sim.mapData.adjacency, prevZone, zone.id);
+      this.waypoints = [];
+      for (let i = 0; i < path.length - 1; i++) {
+        const door = findDoor(sim.mapData.doors, path[i], path[i + 1]);
+        if (door) this.waypoints.push({ x: door.cx / MAP_W, y: door.cy / MAP_H });
+      }
+      this.waypoints.push({ x: finalX, y: finalY });
+      this.waypointIndex = 0;
+      this.tx = this.waypoints[0].x;
+      this.ty = this.waypoints[0].y;
+    } else {
+      this.waypoints = [];
+      this.waypointIndex = 0;
+      this.tx = finalX;
+      this.ty = finalY;
+    }
+  }
+
+  tick(sim) {
+    const venueData = sim.venueData;
+    const zoomFactor = clamp(1 / (sim._viewZoom || 1), 0.33, 1.0);
+    const spd = this.speed * 0.015 * (sim.crowdLevel > 7 ? 0.6 : 1) * zoomFactor;
+
+    // Move toward target
+    this.prevX = this.x;
+    this.prevY = this.y;
+    const d = dist(this.x, this.y, this.tx, this.ty);
+    if (d > 0.01) {
+      const dx = (this.tx - this.x) / d;
+      const dy = (this.ty - this.y) / d;
+      this.x += dx * Math.min(spd, d);
+      this.y += dy * Math.min(spd, d);
+      // Small jitter (also scaled by zoom)
+      const jit = 0.002 * zoomFactor;
+      this.x += rand(-jit, jit);
+      this.y += rand(-jit, jit);
+      this.x = clamp(this.x, 0.01, 0.99);
+      this.y = clamp(this.y, 0.01, 0.99);
+      this.walkFrame++;
+    } else {
+      // Advance waypoint or enter stateTimer
+      if (this.waypoints.length > 0 && this.waypointIndex < this.waypoints.length - 1) {
+        this.waypointIndex++;
+        this.tx = this.waypoints[this.waypointIndex].x;
+        this.ty = this.waypoints[this.waypointIndex].y;
+      } else {
+        this.waypoints = [];
+        this.waypointIndex = 0;
+        this.stateTimer++;
+      }
+    }
+
+    // Mood update
+    const prevMood = this.mood;
+    let delta = 0;
+
+    // Baseline drift toward 5.5 (mean reversion)
+    delta += (5.5 - this.mood) * 0.006;
+
+    // State-based modifiers
+    if (this.state === 'experiencing') delta += 0.02;
+    if (this.state === 'exploring') delta += 0.008;
+    if (this.state === 'satisfied') delta += 0.015;
+    if (this.state === 'seekingInfo') delta -= 0.005;
+
+    // Crowd effect (only penalizes when locally dense)
+    let nearby = 0;
+    for (const a of sim.agents) {
+      if (a !== this && dist(this.x, this.y, a.x, a.y) < CONTAGION_RADIUS) nearby++;
+    }
+    const expectedNearby = sim.agents.length * 0.04;
+    const crowdPressure = Math.max(0, nearby - expectedNearby) / Math.max(expectedNearby, 1) * (sim.crowdLevel / 10);
+    delta -= crowdPressure * 0.025 * (11 - this.patience) / 10;
+
+    // Wait penalty
+    if (this.state === 'queuing') {
+      this.waitTime++;
+      delta -= 0.012 * (11 - this.patience) / 10;
+    } else {
+      this.waitTime = Math.max(0, this.waitTime - 1);
+    }
+
+    // Staff & signage (always provide some benefit)
+    delta += (sim.staffRatio / 10) * 0.012;
+    delta += (sim.signageQuality / 10) * 0.008;
+
+    // Contagion
+    if (nearby > 0) {
+      let moodSum = 0, moodCount = 0;
+      for (const a of sim.agents) {
+        if (a !== this && dist(this.x, this.y, a.x, a.y) < CONTAGION_RADIUS) {
+          moodSum += a.mood;
+          moodCount++;
+        }
+      }
+      if (moodCount > 0) {
+        const avgNearby = moodSum / moodCount;
+        delta += (avgNearby - this.mood) * 0.008;
+      }
+    }
+
+    // Event effects
+    if (sim.activeEvent) {
+      switch(sim.activeEvent.type) {
+        case 'queueSpike':
+          if (this.state === 'queuing' || this.patience < 5) delta -= 0.15 * (11 - this.patience) / 10;
+          break;
+        case 'rudeStaff':
+          delta -= 0.12;
+          break;
+        case 'surpriseDelight':
+          delta += 0.2 * (1 / (1 + dist(this.x, this.y, 0.5, 0.5) * 3));
+          break;
+        case 'systemOutage':
+          delta -= 0.1 * (this.techComfort / 10);
+          break;
+        case 'emergencyDrill':
+          delta -= 0.08;
+          break;
+      }
+    }
+
+    this.mood = clamp(this.mood + delta, 1, 10);
+
+    // State transitions
+    const prevState = this.state;
+    switch(this.state) {
+      case 'entering':
+        if (this.stateTimer > 10) {
+          this.state = 'exploring';
+          this.stateTimer = 0;
+          this.pickTarget(venueData, sim);
+        }
+        break;
+      case 'exploring':
+        if (d < 0.02) this.zonesVisited++;
+        if (this.zonesVisited >= randInt(2, 4)) {
+          const r = Math.random();
+          if (r < 0.4) this.state = 'experiencing';
+          else if (r < 0.7) this.state = 'queuing';
+          else this.state = 'seekingInfo';
+          this.stateTimer = 0;
+          this.pickTarget(venueData, sim);
+        } else if (this.stateTimer > 20) {
+          this.pickTarget(venueData, sim);
+          this.stateTimer = 0;
+        }
+        break;
+      case 'experiencing':
+        if (this.stateTimer > randInt(20, 40)) {
+          this.state = this.mood > 5 ? 'satisfied' : 'frustrated';
+          this.stateTimer = 0;
+          this.pickTarget(venueData, sim);
+        }
+        break;
+      case 'queuing':
+        if (this.stateTimer > randInt(15, 50)) {
+          if (this.mood < 3) this.state = 'frustrated';
+          else this.state = 'exploring';
+          this.stateTimer = 0;
+          this.zonesVisited = 0;
+          this.pickTarget(venueData, sim);
+        }
+        break;
+      case 'seekingInfo':
+        if (this.stateTimer > randInt(10, 25)) {
+          this.state = 'exploring';
+          this.stateTimer = 0;
+          this.zonesVisited = 0;
+          this.pickTarget(venueData, sim);
+        }
+        break;
+      case 'satisfied':
+        if (this.stateTimer > randInt(10, 25)) {
+          this.state = 'exiting';
+          this.stateTimer = 0;
+          this.pickTarget(venueData, sim);
+        }
+        break;
+      case 'frustrated':
+        if (this.stateTimer > randInt(5, 15)) {
+          this.state = Math.random() < 0.6 ? 'exiting' : 'seekingInfo';
+          this.stateTimer = 0;
+          this.pickTarget(venueData, sim);
+        }
+        break;
+      case 'exiting':
+        if (this.stateTimer > randInt(15, 30)) {
+          this.state = 'entering';
+          this.stateTimer = 0;
+          this.mood = clamp(rand(4, 7), 1, 10);
+          this.zonesVisited = 0;
+          this.need = pick(venueData.needs);
+          this.pickTarget(venueData, sim);
+        }
+        break;
+    }
+
+    // Emergency drill override
+    if (sim.activeEvent && sim.activeEvent.type === 'emergencyDrill') {
+      if (this.state !== 'exiting' && this.state !== 'entering') {
+        this.state = 'exiting';
+        this.stateTimer = 0;
+        this.pickTarget(venueData, sim);
+      }
+    }
+
+    // Dialogue generation
+    const moodChange = Math.abs(this.mood - prevMood);
+    const stateChanged = this.state !== prevState;
+    if (stateChanged || moodChange > 0.5 || Math.random() < 0.008) {
+      this.emitDialogue(sim, stateChanged ? this.state : (this.mood < 4 ? 'frustrated' : this.mood > 7 ? 'satisfied' : 'explore'));
+    }
+  }
+
+  emitDialogue(sim, trigger) {
+    const key = trigger === 'enter' || trigger === 'entering' ? 'enter' :
+                trigger === 'exploring' || trigger === 'explore' ? 'explore' :
+                trigger === 'queuing' ? 'queue' :
+                trigger === 'frustrated' ? 'frustrated' :
+                trigger === 'satisfied' || trigger === 'experiencing' ? 'satisfied' :
+                trigger === 'exiting' ? 'exit' : 'explore';
+    const venueDialogues = sim.venueData.dialogues[key] || [];
+    const baseDialogues = BASE_DIALOGUES[key] || [];
+    const all = venueDialogues.concat(baseDialogues);
+    if (all.length === 0) return;
+    const tpl = pick(all);
+    const zoneName = sim.venueData.zones.find(z => z.id === this.currentZoneId)?.name || 'the area';
+    const line = fillTpl(tpl, { name: this.name, zone: zoneName, venue: sim.venueData.name });
+    this.dialogueHistory.push(line);
+    if (this.dialogueHistory.length > 5) this.dialogueHistory.shift();
+    sim.dialogueLog.push({ text: line, time: Date.now(), venue: sim.venueData.name });
+    if (sim.dialogueLog.length > 50) sim.dialogueLog.shift();
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// VENUE SIMULATION
+// ═══════════════════════════════════════════════════
+class VenueSim {
+  constructor(venueKey, config) {
+    const raw = VENUES[venueKey];
+    this.venueKey = venueKey;
+    this.venueData = {
+      name: raw.name,
+      zones: parseZones(raw.zones),
+      archetypes: parseArchetypes(raw.archetypes),
+      dialogues: raw.dialogues,
+      needs: raw.needs
+    };
+    this.crowdLevel = config.crowd;
+    this.staffRatio = config.staff;
+    this.signageQuality = config.signage;
+    this.agents = [];
+    this.dialogueLog = [];
+    this.insights = [];
+    this.moodHistory = [];
+    this.activeEvent = null;
+    this.tickCount = 0;
+    this.mapData = null;
+
+    for (let i = 0; i < config.agentCount; i++) {
+      const a = new Agent(this.venueData, i, config);
+      a.pickTarget(this.venueData);
+      // Scatter initially
+      a.x = rand(0.05, 0.95);
+      a.y = rand(0.05, 0.95);
+      a.prevX = a.x;
+      a.prevY = a.y;
+      this.agents.push(a);
+    }
+  }
+
+  tick() {
+    this.tickCount++;
+
+    // Update event
+    if (this.activeEvent) {
+      this.activeEvent.remaining--;
+      if (this.activeEvent.remaining <= 0) this.activeEvent = null;
+    }
+
+    // Tick agents
+    for (const a of this.agents) a.tick(this);
+
+    // Record mood history
+    const avg = this.avgMood();
+    this.moodHistory.push(avg);
+    if (this.moodHistory.length > SPARKLINE_LEN) this.moodHistory.shift();
+
+    // Generate insights
+    if (this.tickCount % INSIGHT_INTERVAL === 0) this.generateInsights();
+  }
+
+  avgMood() {
+    if (this.agents.length === 0) return 5;
+    return this.agents.reduce((s, a) => s + a.mood, 0) / this.agents.length;
+  }
+
+  triggerEvent(type) {
+    this.activeEvent = { type, remaining: 40 };
+    // Emit event dialogue
+    const msgs = {
+      queueSpike: 'ALERT: Queue spike detected!',
+      rudeStaff: 'INCIDENT: Staff complaint reported!',
+      surpriseDelight: 'EVENT: Surprise delight activated!',
+      systemOutage: 'ALERT: System outage in progress!',
+      emergencyDrill: 'DRILL: Emergency drill initiated!'
+    };
+    this.dialogueLog.push({ text: `[${this.venueData.name}] ${msgs[type] || 'Event triggered'}`, time: Date.now(), venue: this.venueData.name });
+  }
+
+  generateInsights() {
+    const zones = this.venueData.zones;
+    // Friction clusters
+    for (const z of zones) {
+      const inZone = this.agents.filter(a => a.currentZoneId === z.id);
+      const frust = inZone.filter(a => a.mood < 3.5);
+      if (frust.length > 3 && frust.length > inZone.length * 0.4) {
+        this.insights.push({ type: 'FRICTION', text: `${z.name} - ${frust.length} frustrated agents clustered`, time: this.tickCount });
+      }
+    }
+    // Mood cascade
+    if (this.moodHistory.length >= 10) {
+      const recent = this.moodHistory[this.moodHistory.length - 1];
+      const earlier = this.moodHistory[this.moodHistory.length - 10];
+      if (earlier - recent > 1.2) {
+        this.insights.push({ type: 'CASCADE', text: `Mood dropping: ${earlier.toFixed(1)} -> ${recent.toFixed(1)}`, time: this.tickCount });
+      }
+    }
+    // Persona divergence
+    const byType = {};
+    for (const a of this.agents) {
+      if (!byType[a.archetype]) byType[a.archetype] = [];
+      byType[a.archetype].push(a.mood);
+    }
+    const overall = this.avgMood();
+    for (const type in byType) {
+      const avg = byType[type].reduce((s, m) => s + m, 0) / byType[type].length;
+      if (Math.abs(avg - overall) > 2) {
+        this.insights.push({ type: 'DIVERGE', text: `${type}s at ${avg.toFixed(1)} vs venue avg ${overall.toFixed(1)}`, time: this.tickCount });
+      }
+    }
+    // Bottleneck
+    for (const z of zones) {
+      const inZone = this.agents.filter(a => a.currentZoneId === z.id);
+      const expected = this.agents.length / zones.length;
+      if (inZone.length > expected * 2.5 && inZone.length > 8) {
+        this.insights.push({ type: 'BOTTLENECK', text: `${z.name} overcrowded (${inZone.length} agents)`, time: this.tickCount });
+      }
+    }
+    // Keep insights trimmed
+    if (this.insights.length > 20) this.insights = this.insights.slice(-20);
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// RENDERER
+// ═══════════════════════════════════════════════════
+const Renderer = {
+  drawGridCell(ctx, sim, w, h) {
+    ctx.fillStyle = '#0d0d0d';
+    ctx.fillRect(0, 0, w, h);
+
+    // Zones — quasi-3D beveled
+    for (const z of sim.venueData.zones) {
+      const zx = z.rx * w, zy = z.ry * h, zw = z.rw * w, zh = z.rh * h;
+      // Base fill
+      ctx.fillStyle = z.color;
+      ctx.fillRect(zx, zy, zw, zh);
+      // Top + left highlight
+      ctx.fillStyle = lighten(z.color, 0.25);
+      ctx.fillRect(zx, zy, zw, 2);       // top
+      ctx.fillRect(zx, zy, 2, zh);       // left
+      // Bottom + right shadow
+      ctx.fillStyle = darken(z.color, 0.35);
+      ctx.fillRect(zx, zy + zh - 3, zw, 3); // bottom
+      ctx.fillRect(zx + zw - 3, zy, 3, zh); // right
+      // Border
+      ctx.strokeStyle = darken(z.color, 0.5);
+      ctx.lineWidth = 1;
+      ctx.strokeRect(zx + 0.5, zy + 0.5, zw - 1, zh - 1);
+      // Label
+      ctx.fillStyle = darken(z.color, 0.5);
+      ctx.font = '5px "Press Start 2P"';
+      ctx.fillText(z.name, zx + 4, zy + 10, zw - 8);
+      // Furniture (seeded by zone id)
+      const seed = hashStr(z.id);
+      const numFurniture = 2 + (seed % 3);
+      for (let fi = 0; fi < numFurniture; fi++) {
+        const fx = zx + seededRand(seed, fi * 2) * (zw - 10) + 4;
+        const fy = zy + seededRand(seed, fi * 2 + 1) * (zh - 10) + 6;
+        ctx.fillStyle = darken(z.color, 0.25);
+        if (fi % 3 === 0) ctx.fillRect(fx, fy, 6, 4);       // table
+        else if (fi % 3 === 1) ctx.fillRect(fx, fy, 3, 3);   // chair
+        else ctx.fillRect(fx, fy, 2, 5);                      // plant
+      }
+    }
+
+    // Agents — mini humans
+    for (const a of sim.agents) {
+      const ax = Math.round(a.x * w), ay = Math.round(a.y * h);
+      const mc = moodColor(a.mood);
+      const walking = (a.walkFrame % 8) < 4;
+      // Legs (animated)
+      ctx.fillStyle = darken(a.look.body, 0.3);
+      if (walking) {
+        ctx.fillRect(ax - 1, ay + 2, 1, 2);  // left leg forward
+        ctx.fillRect(ax + 1, ay + 1, 1, 2);  // right leg back
+      } else {
+        ctx.fillRect(ax - 1, ay + 1, 1, 2);  // left leg back
+        ctx.fillRect(ax + 1, ay + 2, 1, 2);  // right leg forward
+      }
+      // Body
+      ctx.fillStyle = a.look.body;
+      ctx.fillRect(ax - 1, ay - 1, 3, 3);
+      // Head (mood color)
+      ctx.fillStyle = mc;
+      ctx.fillRect(ax - 1, ay - 3, 2, 2);
+    }
+
+    // Active event indicator
+    if (sim.activeEvent) {
+      ctx.fillStyle = '#ffd70066';
+      ctx.fillRect(0, h - 4, w * (sim.activeEvent.remaining / 40), 4);
+    }
+  },
+
+  drawDetailView(ctx, sim, w, h, cam, mapData) {
+    ctx.fillStyle = '#0d0d0d';
+    ctx.fillRect(0, 0, w, h);
+    if (!mapData) return;
+
+    ctx.save();
+    ctx.scale(cam.zoom, cam.zoom);
+    ctx.translate(-cam.x, -cam.y);
+
+    // Static map (rooms, walls, doors, furniture)
+    ctx.drawImage(mapData.mapCanvas, 0, 0);
+
+    // Agents in world coordinates
+    const S = 1.5; // sprite scale for map resolution
+    // Agent shadows pass
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    for (const a of sim.agents) {
+      const ax = Math.round(a.x * MAP_W), ay = Math.round(a.y * MAP_H);
+      ctx.beginPath(); ctx.ellipse(ax, ay + 3*S, 5*S, 2.5*S, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    // Agent sprites pass
+    for (const a of sim.agents) {
+      const ax = Math.round(a.x * MAP_W), ay = Math.round(a.y * MAP_H);
+      const mc = moodColor(a.mood);
+      const lk = a.look;
+      const wk = (a.walkFrame % 10) < 5;
+
+      ctx.fillStyle = mc;
+      ctx.fillRect(ax - 1*S, ay - 20*S, 3*S, 3*S);
+
+      if (lk.hasHat) {
+        ctx.fillStyle = darken(lk.body, 0.2);
+        ctx.fillRect(ax - 4*S, ay - 17*S, 8*S, 2*S);
+      }
+      ctx.fillStyle = lk.hair;
+      ctx.fillRect(ax - 2*S, ay - 15*S, 5*S, 2*S);
+      ctx.fillStyle = lk.skin;
+      ctx.fillRect(ax - 2*S, ay - 13*S, 5*S, 4*S);
+      ctx.fillStyle = '#000';
+      ctx.fillRect(ax - 1*S, ay - 12*S, 1*S, 1*S);
+      ctx.fillRect(ax + 1*S, ay - 12*S, 1*S, 1*S);
+      ctx.fillStyle = lk.body;
+      ctx.fillRect(ax - 3*S, ay - 9*S, 7*S, 6*S);
+      ctx.fillStyle = darken(lk.body, 0.2);
+      ctx.fillRect(ax - 5*S, ay - 8*S, 2*S, 5*S);
+      ctx.fillRect(ax + 4*S, ay - 8*S, 2*S, 5*S);
+      if (lk.hasBag) { ctx.fillStyle = darken(lk.hair, 0.1); ctx.fillRect(ax + 5*S, ay - 7*S, 3*S, 4*S); }
+      ctx.fillStyle = darken(lk.body, 0.35);
+      if (wk) { ctx.fillRect(ax - 2*S, ay - 3*S, 2*S, 5*S); ctx.fillRect(ax + 1*S, ay - 2*S, 2*S, 4*S); }
+      else { ctx.fillRect(ax - 2*S, ay - 2*S, 2*S, 4*S); ctx.fillRect(ax + 1*S, ay - 3*S, 2*S, 5*S); }
+
+      // Selection highlight ring
+      if (App.selectedAgent && App.selectedAgent === a) {
+        ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(ax, ay - 8*S, 12*S, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+
+    // Speech bubble for selected agent
+    if (App.selectedAgent) {
+      const sa = App.selectedAgent;
+      const sx = Math.round(sa.x * MAP_W), sy = Math.round(sa.y * MAP_H);
+      const lastDialogue = sa.dialogueHistory.length > 0 ? sa.dialogueHistory[sa.dialogueHistory.length - 1] : sa.state + '...';
+      // Truncate to ~40 chars
+      const txt = lastDialogue.length > 40 ? lastDialogue.substring(0, 38) + '..' : lastDialogue;
+      // Word wrap into lines
+      const maxLineChars = 22;
+      const words = txt.split(' ');
+      const lines = [];
+      let curLine = '';
+      for (const w of words) {
+        if ((curLine + ' ' + w).trim().length > maxLineChars && curLine.length > 0) { lines.push(curLine); curLine = w; }
+        else { curLine = curLine ? curLine + ' ' + w : w; }
+      }
+      if (curLine) lines.push(curLine);
+
+      const lineH = 10, padX = 6, padY = 4;
+      const bubbleW = Math.min(maxLineChars * 5.5 + padX * 2, 140);
+      const bubbleH = lines.length * lineH + padY * 2;
+      const bx = sx - bubbleW / 2, by = sy - 38*S - bubbleH;
+
+      // Bubble shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      roundRect(ctx, bx + 2, by + 2, bubbleW, bubbleH, 4);
+      // Bubble bg
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      roundRect(ctx, bx, by, bubbleW, bubbleH, 4);
+      // Bubble border
+      ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+      roundRectStroke(ctx, bx, by, bubbleW, bubbleH, 4);
+      // Triangle pointer
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.beginPath();
+      ctx.moveTo(sx - 5, by + bubbleH);
+      ctx.lineTo(sx, by + bubbleH + 7);
+      ctx.lineTo(sx + 5, by + bubbleH);
+      ctx.fill();
+      ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(sx - 5, by + bubbleH);
+      ctx.lineTo(sx, by + bubbleH + 7);
+      ctx.lineTo(sx + 5, by + bubbleH);
+      ctx.stroke();
+      // Text
+      ctx.fillStyle = '#222';
+      ctx.font = '7px "Press Start 2P"';
+      for (let li = 0; li < lines.length; li++) {
+        ctx.fillText(lines[li], bx + padX, by + padY + 8 + li * lineH, bubbleW - padX * 2);
+      }
+    }
+
+    ctx.restore();
+
+    // HUD: Event banner (screen coords)
+    if (sim.activeEvent) {
+      ctx.fillStyle = '#0d0d0dcc';
+      ctx.fillRect(0, 0, w, 24);
+      ctx.fillStyle = '#ffd700';
+      ctx.font = '8px "Press Start 2P"';
+      const evName = { queueSpike: 'QUEUE SPIKE', rudeStaff: 'RUDE STAFF', surpriseDelight: 'SURPRISE DELIGHT', systemOutage: 'SYSTEM OUTAGE', emergencyDrill: 'EMERGENCY DRILL' };
+      ctx.fillText('EVENT: ' + (evName[sim.activeEvent.type] || '???') + ' [' + sim.activeEvent.remaining + ']', 8, 16);
+    }
+    // HUD: Minimap
+    drawMinimap(ctx, sim, mapData, cam, w, h);
+  },
+
+  drawSparkline(ctx, data, x, y, w, h) {
+    if (data.length < 2) return;
+    ctx.strokeStyle = '#4caf50';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i < data.length; i++) {
+      const px = x + (i / (SPARKLINE_LEN - 1)) * w;
+      const py = y + h - ((data[i] - 1) / 9) * h;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+};
+
+// ═══════════════════════════════════════════════════
+// APP
+// ═══════════════════════════════════════════════════
+const App = {
+  state: 'start',
+  sims: [],
+  cells: [],
+  canvases: [],
+  ctxs: [],
+  detailIndex: -1,
+  selectedAgent: null,
+  tickCount: 0,
+  lastTick: 0,
+  running: false,
+  allDialogue: [],
+  allInsights: [],
+  tickerIndex: 0,
+  tickerTimer: 0,
+
+  init() {
+    // Build venue selectors
+    const grid = document.getElementById('venue-grid');
+    for (let i = 0; i < 12; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'vg-cell';
+      cell.innerHTML = `<span>CELL ${i + 1}</span><select id="vs-${i}"></select>`;
+      grid.appendChild(cell);
+      const sel = cell.querySelector('select');
+      VENUE_KEYS.forEach(k => {
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = VENUES[k].name;
+        sel.appendChild(opt);
+      });
+      sel.value = VENUE_KEYS[i];
+    }
+
+    // Slider labels
+    ['crowd','staff','sign'].forEach(k => {
+      const sl = document.getElementById('sl-' + k);
+      const vl = document.getElementById('v-' + k);
+      sl.addEventListener('input', () => vl.textContent = sl.value);
+    });
+
+    // Build grid cells
+    const gc = document.getElementById('grid-container');
+    for (let i = 0; i < 12; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.innerHTML = `<div class="cell-hdr"><span class="ch-name">---</span><span class="ch-spark"><canvas width="50" height="14" style="display:block"></canvas></span><span class="ch-mood">0.0</span><span class="ch-count">0</span></div><canvas class="cell-canvas"></canvas>`;
+      cell.addEventListener('click', () => this.openDetail(i));
+      gc.appendChild(cell);
+      this.cells.push(cell);
+      this.canvases.push(cell.querySelector('.cell-canvas'));
+    }
+
+    // Detail view slider sync
+    ['crowd','staff','sign'].forEach(k => {
+      const sl = document.getElementById('ds-' + k);
+      const vl = document.getElementById('dv-' + k);
+      sl.addEventListener('input', () => {
+        vl.textContent = sl.value;
+        if (this.detailIndex >= 0) {
+          const sim = this.sims[this.detailIndex];
+          if (k === 'crowd') sim.crowdLevel = +sl.value;
+          if (k === 'staff') sim.staffRatio = +sl.value;
+          if (k === 'sign') sim.signageQuality = +sl.value;
+        }
+      });
+    });
+
+    // Camera state
+    this.cam = { x: 0, y: 0, zoom: 1 };
+    this._dragging = false;
+    this._dragLast = null;
+
+    // Detail canvas - click for agent selection
+    const dc = document.getElementById('detail-canvas');
+    dc.addEventListener('click', e => {
+      if (this.detailIndex < 0 || this._dragMoved) return;
+      const rect = dc.getBoundingClientRect();
+      const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+      // Screen → world → normalized
+      const wx = sx / this.cam.zoom + this.cam.x;
+      const wy = sy / this.cam.zoom + this.cam.y;
+      const mx = wx / MAP_W, my = wy / MAP_H;
+      const sim = this.sims[this.detailIndex];
+      let closest = null, closestDist = 30 / MAP_W / this.cam.zoom;
+      for (const a of sim.agents) {
+        const d = dist(mx, my, a.x, a.y);
+        if (d < closestDist) { closest = a; closestDist = d; }
+      }
+      this.showAgentCard(closest, e.clientX, e.clientY);
+    });
+
+    // Camera drag
+    dc.addEventListener('mousedown', e => {
+      if (this.state !== 'detail') return;
+      this._dragging = true;
+      this._dragLast = { x: e.clientX, y: e.clientY };
+      this._dragMoved = false;
+      dc.style.cursor = 'grabbing';
+    });
+    window.addEventListener('mousemove', e => {
+      if (!this._dragging) return;
+      const dx = e.clientX - this._dragLast.x;
+      const dy = e.clientY - this._dragLast.y;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) this._dragMoved = true;
+      this.cam.x -= dx / this.cam.zoom;
+      this.cam.y -= dy / this.cam.zoom;
+      this._clampCam();
+      this._dragLast = { x: e.clientX, y: e.clientY };
+    });
+    window.addEventListener('mouseup', () => {
+      this._dragging = false;
+      if (this.state === 'detail') dc.style.cursor = 'grab';
+    });
+
+    // Camera zoom
+    dc.addEventListener('wheel', e => {
+      if (this.state !== 'detail') return;
+      e.preventDefault();
+      const rect = dc.getBoundingClientRect();
+      const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+      const wx = sx / this.cam.zoom + this.cam.x;
+      const wy = sy / this.cam.zoom + this.cam.y;
+      const oldZoom = this.cam.zoom;
+      this.cam.zoom *= e.deltaY < 0 ? 1.15 : 0.87;
+      this.cam.zoom = clamp(this.cam.zoom, 0.4, 3.0);
+      // Zoom toward cursor
+      this.cam.x = wx - sx / this.cam.zoom;
+      this.cam.y = wy - sy / this.cam.zoom;
+      this._clampCam();
+    }, { passive: false });
+
+    // Minimap click
+    dc.addEventListener('mousedown', e => {
+      if (this.state !== 'detail') return;
+      const rect = dc.getBoundingClientRect();
+      const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+      const ch = rect.height;
+      const mmX = 8, mmY = ch - 128, mmW = 160, mmH = 120;
+      if (sx >= mmX && sx <= mmX + mmW && sy >= mmY && sy <= mmY + mmH) {
+        const mx = (sx - mmX) / mmW * MAP_W, my = (sy - mmY) / mmH * MAP_H;
+        this.cam.x = mx - (rect.width / this.cam.zoom) / 2;
+        this.cam.y = my - (rect.height / this.cam.zoom) / 2;
+        this._clampCam();
+        this._dragging = false;
+      }
+    });
+
+    // Escape key
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && this.state === 'detail') this.closeDetail();
+    });
+  },
+
+  _clampCam() {
+    const dc = document.getElementById('detail-canvas');
+    const vw = dc.width / this.cam.zoom, vh = dc.height / this.cam.zoom;
+    this.cam.x = clamp(this.cam.x, 0, Math.max(0, MAP_W - vw));
+    this.cam.y = clamp(this.cam.y, 0, Math.max(0, MAP_H - vh));
+  },
+
+  randomiseVenues() {
+    for (let i = 0; i < 12; i++) {
+      document.getElementById('vs-' + i).value = pick(VENUE_KEYS);
+    }
+  },
+
+  start() {
+    const agentCount = +document.querySelector('input[name=agentCount]:checked').value;
+    const crowd = +document.getElementById('sl-crowd').value;
+    const staff = +document.getElementById('sl-staff').value;
+    const signage = +document.getElementById('sl-sign').value;
+
+    this.sims = [];
+    for (let i = 0; i < 12; i++) {
+      const key = document.getElementById('vs-' + i).value;
+      this.sims.push(new VenueSim(key, { agentCount, crowd, staff, signage }));
+    }
+
+    document.getElementById('start-screen').style.display = 'none';
+    document.getElementById('sim-screen').style.display = 'flex';
+    this.state = 'grid';
+    this.running = true;
+    this.lastTick = performance.now();
+
+    // Size canvases
+    requestAnimationFrame(() => {
+      this.resizeGridCanvases();
+      this.loop();
+    });
+  },
+
+  resizeGridCanvases() {
+    this.ctxs = [];
+    for (let i = 0; i < 12; i++) {
+      const c = this.canvases[i];
+      const rect = c.getBoundingClientRect();
+      c.width = Math.floor(rect.width);
+      c.height = Math.floor(rect.height);
+      this.ctxs.push(c.getContext('2d'));
+    }
+  },
+
+  openDetail(index) {
+    this.detailIndex = index;
+    this.state = 'detail';
+    this.selectedAgent = null;
+    document.getElementById('sim-screen').style.display = 'none';
+    document.getElementById('detail-screen').style.display = 'flex';
+    document.getElementById('agent-card').style.display = 'none';
+
+    const sim = this.sims[index];
+    document.getElementById('dh-name').textContent = sim.venueData.name;
+    document.getElementById('ds-crowd').value = sim.crowdLevel;
+    document.getElementById('dv-crowd').textContent = sim.crowdLevel;
+    document.getElementById('ds-staff').value = sim.staffRatio;
+    document.getElementById('dv-staff').textContent = sim.staffRatio;
+    document.getElementById('ds-sign').value = sim.signageQuality;
+    document.getElementById('dv-sign').textContent = sim.signageQuality;
+
+    // Build map data if not cached
+    if (!sim.mapData) {
+      sim.mapData = buildVenueMap(sim.venueData);
+    }
+
+    // Size detail canvas and init camera
+    requestAnimationFrame(() => {
+      const dc = document.getElementById('detail-canvas');
+      const rect = dc.getBoundingClientRect();
+      dc.width = Math.floor(rect.width);
+      dc.height = Math.floor(rect.height);
+      dc.style.cursor = 'grab';
+
+      // Fit-to-width camera
+      const fitZoom = Math.min(dc.width / MAP_W, dc.height / MAP_H, 1.0);
+      this.cam = {
+        x: (MAP_W - dc.width / fitZoom) / 2,
+        y: (MAP_H - dc.height / fitZoom) / 2,
+        zoom: fitZoom
+      };
+      this._clampCam();
+    });
+  },
+
+  closeDetail() {
+    this.detailIndex = -1;
+    this.state = 'grid';
+    this._dragging = false;
+    this._dragLast = null;
+    document.getElementById('detail-screen').style.display = 'none';
+    document.getElementById('sim-screen').style.display = 'flex';
+    this.resizeGridCanvases();
+  },
+
+  showAgentCard(agent, px, py) {
+    const card = document.getElementById('agent-card');
+    if (!agent) { card.style.display = 'none'; this.selectedAgent = null; return; }
+    this.selectedAgent = agent;
+    card.style.display = 'block';
+    const wrap = document.getElementById('detail-canvas-wrap');
+    const wr = wrap.getBoundingClientRect();
+    let left = px - wr.left + 10;
+    let top = py - wr.top + 10;
+    if (left + 250 > wr.width) left = left - 260;
+    if (top + 200 > wr.height) top = top - 210;
+    card.style.left = Math.max(0, left) + 'px';
+    card.style.top = Math.max(0, top) + 'px';
+    card.querySelector('.ac-name').textContent = agent.name;
+    card.querySelector('.ac-type').textContent = agent.archetype + ' | ' + agent.state;
+    card.querySelector('.ac-mood').innerHTML = `MOOD: <span style="color:${moodColor(agent.mood)}">${agent.mood.toFixed(1)}</span> | PAT:${agent.patience.toFixed(0)} TECH:${agent.techComfort.toFixed(0)}`;
+    card.querySelector('.ac-need').textContent = agent.need;
+    card.querySelector('.ac-dialogue').innerHTML = agent.dialogueHistory.slice(-3).map(d => '<div>' + d + '</div>').join('');
+  },
+
+  triggerEvent(type) {
+    if (this.detailIndex >= 0) {
+      this.sims[this.detailIndex].triggerEvent(type);
+    }
+  },
+
+  endSimulation() {
+    this.running = false;
+    document.getElementById('sim-screen').style.display = 'none';
+    document.getElementById('detail-screen').style.display = 'none';
+    document.getElementById('report-screen').style.display = 'block';
+    const report = this.buildReport();
+    this.renderReport(report);
+  },
+
+  buildReport() {
+    const totalAgents = this.sims.reduce((s, v) => s + v.agents.length, 0);
+    const globalAvg = this.sims.reduce((s, v) => s + v.avgMood(), 0) / this.sims.length;
+    let totalFrus = 0, totalNeut = 0, totalSat = 0, totalDel = 0;
+    for (const s of this.sims) for (const a of s.agents) {
+      if (a.mood <= 3) totalFrus++;
+      else if (a.mood <= 5.5) totalNeut++;
+      else if (a.mood <= 8) totalSat++;
+      else totalDel++;
+    }
+    const tn = totalAgents || 1;
+
+    // Per-venue data
+    const venues = this.sims.map(s => {
+      const agents = s.agents;
+      const n = agents.length || 1;
+      let frus = 0, neut = 0, sat = 0, del = 0;
+      for (const a of agents) {
+        if (a.mood <= 3) frus++;
+        else if (a.mood <= 5.5) neut++;
+        else if (a.mood <= 8) sat++;
+        else del++;
+      }
+      // Mood trend from history
+      const hist = s.moodHistory;
+      let trend = 'stable';
+      if (hist.length >= 10) {
+        const firstHalf = hist.slice(0, Math.floor(hist.length / 2));
+        const secondHalf = hist.slice(Math.floor(hist.length / 2));
+        const avg1 = firstHalf.reduce((a, b) => a + b, 0) / firstHalf.length;
+        const avg2 = secondHalf.reduce((a, b) => a + b, 0) / secondHalf.length;
+        if (avg2 - avg1 > 0.3) trend = 'up';
+        else if (avg1 - avg2 > 0.3) trend = 'down';
+      }
+      // Archetype breakdown
+      const archMap = {};
+      for (const a of agents) {
+        if (!archMap[a.archetype]) archMap[a.archetype] = { sum: 0, count: 0 };
+        archMap[a.archetype].sum += a.mood;
+        archMap[a.archetype].count++;
+      }
+      const archetypes = Object.entries(archMap).map(([name, d]) => ({ name, avg: d.sum / d.count, count: d.count }))
+        .sort((a, b) => b.avg - a.avg);
+      // Top insights
+      const insightCounts = { BOTTLENECK: 0, FRICTION: 0, CASCADE: 0, DIVERGE: 0 };
+      for (const ins of s.insights) insightCounts[ins.type] = (insightCounts[ins.type] || 0) + 1;
+      // Notable quotes
+      const quotes = s.dialogueLog.slice(-30)
+        .filter(d => d.text.includes(':') || d.text.includes('!'))
+        .slice(-2)
+        .map(d => d.text);
+
+      return {
+        name: s.venueData.name,
+        avg: s.avgMood(),
+        trend,
+        frus, neut, sat, del, n,
+        frusPct: Math.round(frus / n * 100),
+        archetypes,
+        insights: s.insights.slice(-5),
+        insightCounts,
+        quotes,
+        crowdLevel: s.crowdLevel,
+        staffRatio: s.staffRatio,
+        signageQuality: s.signageQuality
+      };
+    }).sort((a, b) => b.avg - a.avg);
+
+    // Global insight summary
+    const insightSummary = { BOTTLENECK: { count: 0, venues: new Set() }, FRICTION: { count: 0, venues: new Set() }, CASCADE: { count: 0, venues: new Set() }, DIVERGE: { count: 0, venues: new Set() } };
+    for (const s of this.sims) {
+      for (const ins of s.insights) {
+        if (insightSummary[ins.type]) {
+          insightSummary[ins.type].count++;
+          insightSummary[ins.type].venues.add(s.venueData.name);
+        }
+      }
+    }
+
+    // Recommendations
+    const recs = [];
+    for (const v of venues) {
+      if (v.insightCounts.BOTTLENECK >= 3) recs.push({ venue: v.name, action: 'Increase capacity or add staff to reduce overcrowding in key zones', priority: 'high' });
+      if (v.frusPct > 30) recs.push({ venue: v.name, action: 'High frustration detected (' + v.frusPct + '%) — review queue management and wait times', priority: 'high' });
+      if (v.avg < 5 && v.staffRatio <= 4) recs.push({ venue: v.name, action: 'Low mood with low staff ratio (' + v.staffRatio + ') — increase staffing levels', priority: 'medium' });
+      if (v.avg < 5 && v.signageQuality <= 4) recs.push({ venue: v.name, action: 'Low mood with poor signage (' + v.signageQuality + ') — improve wayfinding and signage', priority: 'medium' });
+      if (v.insightCounts.CASCADE >= 2) recs.push({ venue: v.name, action: 'Mood cascades detected — intervene early when frustration clusters begin forming', priority: 'medium' });
+      if (v.insightCounts.FRICTION >= 3) recs.push({ venue: v.name, action: 'Frequent friction events — address agent clustering in problem zones', priority: 'medium' });
+    }
+    if (recs.length === 0) recs.push({ venue: 'All Venues', action: 'Simulation ran smoothly — maintain current service levels', priority: 'low' });
+
+    return {
+      tickCount: this.tickCount,
+      totalAgents,
+      globalAvg,
+      totalFrus, totalNeut, totalSat, totalDel, tn,
+      venues,
+      insightSummary,
+      recs,
+      bestVenue: venues[0],
+      worstVenue: venues[venues.length - 1]
+    };
+  },
+
+  renderReport(r) {
+    // Stats bar
+    document.getElementById('report-stats').innerHTML =
+      `<div>Duration: <span>${r.tickCount} ticks (${(r.tickCount * TICK_MS / 1000).toFixed(0)}s)</span></div>` +
+      `<div>Agents: <span>${r.totalAgents}</span></div>` +
+      `<div>Venues: <span>${this.sims.length}</span></div>`;
+
+    // Executive summary
+    const trendIcon = (t) => t === 'up' ? '&#9650;' : t === 'down' ? '&#9660;' : '&#9644;';
+    const trendColor = (t) => t === 'up' ? '#4caf50' : t === 'down' ? '#e53935' : '#ffd700';
+    document.getElementById('report-exec').innerHTML =
+      `<div class="exec-grid">` +
+      `<div class="exec-mood">${r.globalAvg.toFixed(1)}<small>OVERALL AVG MOOD</small></div>` +
+      `<div class="exec-bars">` +
+      `<div class="exec-bar-row"><span class="exec-bar-label" style="color:#e53935">FRUSTRATED</span><div class="exec-bar-track"><div class="exec-bar-fill" style="background:#e53935;width:${(r.totalFrus/r.tn*100)}%"></div></div><span class="exec-bar-val">${Math.round(r.totalFrus/r.tn*100)}%</span></div>` +
+      `<div class="exec-bar-row"><span class="exec-bar-label" style="color:#ffd700">NEUTRAL</span><div class="exec-bar-track"><div class="exec-bar-fill" style="background:#ffd700;width:${(r.totalNeut/r.tn*100)}%"></div></div><span class="exec-bar-val">${Math.round(r.totalNeut/r.tn*100)}%</span></div>` +
+      `<div class="exec-bar-row"><span class="exec-bar-label" style="color:#4caf50">SATISFIED</span><div class="exec-bar-track"><div class="exec-bar-fill" style="background:#4caf50;width:${(r.totalSat/r.tn*100)}%"></div></div><span class="exec-bar-val">${Math.round(r.totalSat/r.tn*100)}%</span></div>` +
+      `<div class="exec-bar-row"><span class="exec-bar-label" style="color:#00e5ff">DELIGHTED</span><div class="exec-bar-track"><div class="exec-bar-fill" style="background:#00e5ff;width:${(r.totalDel/r.tn*100)}%"></div></div><span class="exec-bar-val">${Math.round(r.totalDel/r.tn*100)}%</span></div>` +
+      `</div>` +
+      `<div class="exec-bestworst">` +
+      `<div>BEST: <span>${r.bestVenue.name} (${r.bestVenue.avg.toFixed(1)})</span></div>` +
+      `<div>WORST: <span>${r.worstVenue.name} (${r.worstVenue.avg.toFixed(1)})</span></div>` +
+      `</div></div>`;
+
+    // Venue rankings
+    document.getElementById('report-rankings').innerHTML =
+      `<div class="venue-rank-table">` +
+      r.venues.map((v, i) => {
+        const pct = ((v.avg - 1) / 9 * 100).toFixed(0);
+        const mc = moodColor(v.avg);
+        return `<div class="venue-rank-row">` +
+          `<span class="vr-rank">#${i + 1}</span>` +
+          `<span class="vr-name">${v.name}</span>` +
+          `<span class="vr-mood" style="color:${mc}">${v.avg.toFixed(1)}</span>` +
+          `<div class="vr-bar"><div class="vr-bar-fill" style="background:${mc};width:${pct}%"></div></div>` +
+          `<span class="vr-trend" style="color:${trendColor(v.trend)}">${trendIcon(v.trend)}</span>` +
+          `<span class="vr-frus">${v.frusPct}% frus</span>` +
+          `</div>`;
+      }).join('') + `</div>`;
+
+    // Key insights
+    const insTypes = ['BOTTLENECK', 'FRICTION', 'CASCADE', 'DIVERGE'];
+    document.getElementById('report-insights').innerHTML =
+      `<div class="insight-summary">` +
+      insTypes.map(type => {
+        const d = r.insightSummary[type];
+        const venueList = [...d.venues].slice(0, 4).join(', ') || 'None';
+        return `<div class="insight-type-card">` +
+          `<div class="itc-type">${type}</div>` +
+          `<div class="itc-count">${d.count}</div>` +
+          `<div class="itc-venues">${venueList}</div>` +
+          `</div>`;
+      }).join('') + `</div>`;
+
+    // Per-venue breakdown
+    document.getElementById('report-venues').innerHTML =
+      `<div class="venue-cards">` +
+      r.venues.map(v => {
+        const mc = moodColor(v.avg);
+        return `<div class="venue-card">` +
+          `<div class="vc-name">${v.name} <span class="vc-mood-val" style="color:${mc}">${v.avg.toFixed(1)}</span></div>` +
+          `<div class="vc-bars">` +
+          `<div class="vc-bar-row"><span class="vc-bar-label" style="color:#e53935">FRUSTRATED</span><div class="vc-bar-track"><div class="vc-bar-fill" style="background:#e53935;width:${(v.frus/v.n*100)}%"></div></div><span class="vc-bar-val">${Math.round(v.frus/v.n*100)}%</span></div>` +
+          `<div class="vc-bar-row"><span class="vc-bar-label" style="color:#ffd700">NEUTRAL</span><div class="vc-bar-track"><div class="vc-bar-fill" style="background:#ffd700;width:${(v.neut/v.n*100)}%"></div></div><span class="vc-bar-val">${Math.round(v.neut/v.n*100)}%</span></div>` +
+          `<div class="vc-bar-row"><span class="vc-bar-label" style="color:#4caf50">SATISFIED</span><div class="vc-bar-track"><div class="vc-bar-fill" style="background:#4caf50;width:${(v.sat/v.n*100)}%"></div></div><span class="vc-bar-val">${Math.round(v.sat/v.n*100)}%</span></div>` +
+          `<div class="vc-bar-row"><span class="vc-bar-label" style="color:#00e5ff">DELIGHTED</span><div class="vc-bar-track"><div class="vc-bar-fill" style="background:#00e5ff;width:${(v.del/v.n*100)}%"></div></div><span class="vc-bar-val">${Math.round(v.del/v.n*100)}%</span></div>` +
+          `</div>` +
+          `<div class="vc-archetypes">${v.archetypes.slice(0, 4).map(a => `${a.name}: <span>${a.avg.toFixed(1)}</span>`).join(' | ')}</div>` +
+          `<div class="vc-insights">${v.insights.slice(-3).map(i => `<span class="ic-type">[${i.type}]</span> ${i.text}`).join('<br>')}</div>` +
+          `<div class="vc-quotes">${v.quotes.map(q => `"${q}"`).join('<br>')}</div>` +
+          `</div>`;
+      }).join('') + `</div>`;
+
+    // Recommendations
+    const priColor = { high: '#e53935', medium: '#ffd700', low: '#4caf50' };
+    document.getElementById('report-recs').innerHTML =
+      `<div class="rec-cards">` +
+      r.recs.map(rec =>
+        `<div class="rec-card" style="border-left-color:${priColor[rec.priority] || '#4a7c59'}">` +
+        `<span class="rec-venue">${rec.venue}:</span> <span class="rec-action">${rec.action}</span>` +
+        `</div>`
+      ).join('') + `</div>`;
+  },
+
+  tick() {
+    this.tickCount++;
+    // Pass current zoom to detail sim so agents slow down when zoomed in
+    if (this.detailIndex >= 0 && this.sims[this.detailIndex]) {
+      this.sims[this.detailIndex]._viewZoom = this.cam.zoom;
+    }
+    for (const sim of this.sims) sim.tick();
+
+    // Collect newest dialogue for ticker — throttled to every 4 ticks for readability
+    if (!this._lastCollectedPerSim) this._lastCollectedPerSim = new Array(12).fill(null);
+    if (this.tickCount % 4 === 0) {
+      for (let i = 0; i < this.sims.length; i++) {
+        const log = this.sims[i].dialogueLog;
+        if (log.length > 0) {
+          const newest = log[log.length - 1];
+          if (newest !== this._lastCollectedPerSim[i]) {
+            this._lastCollectedPerSim[i] = newest;
+            this.allDialogue.push(newest);
+          }
+        }
+      }
+      if (this.allDialogue.length > 300) this.allDialogue = this.allDialogue.slice(-300);
+    }
+  },
+
+  updateDashboard() {
+    // Aggregate sentiment across all venues
+    let totalFrus = 0, totalNeut = 0, totalSat = 0, totalDel = 0, totalAgents = 0;
+    let bestSim = this.sims[0], worstSim = this.sims[0];
+    for (const s of this.sims) {
+      if (s.avgMood() > bestSim.avgMood()) bestSim = s;
+      if (s.avgMood() < worstSim.avgMood()) worstSim = s;
+      for (const a of s.agents) {
+        totalAgents++;
+        if (a.mood <= 3) totalFrus++;
+        else if (a.mood <= 5.5) totalNeut++;
+        else if (a.mood <= 8) totalSat++;
+        else totalDel++;
+      }
+    }
+    const tn = totalAgents || 1;
+
+    // Sentiment bars
+    document.getElementById('gbar-frus').style.width = (totalFrus / tn * 100) + '%';
+    document.getElementById('gbv-frus').textContent = Math.round(totalFrus / tn * 100) + '%';
+    document.getElementById('gbar-neut').style.width = (totalNeut / tn * 100) + '%';
+    document.getElementById('gbv-neut').textContent = Math.round(totalNeut / tn * 100) + '%';
+    document.getElementById('gbar-sat').style.width = (totalSat / tn * 100) + '%';
+    document.getElementById('gbv-sat').textContent = Math.round(totalSat / tn * 100) + '%';
+    document.getElementById('gbar-del').style.width = (totalDel / tn * 100) + '%';
+    document.getElementById('gbv-del').textContent = Math.round(totalDel / tn * 100) + '%';
+
+    // Status
+    const globalAvg = this.sims.reduce((s, v) => s + v.avgMood(), 0) / this.sims.length;
+    const avgEl = document.getElementById('dash-avg');
+    avgEl.textContent = 'AVG: ' + globalAvg.toFixed(1);
+    avgEl.style.color = moodColor(globalAvg);
+    document.getElementById('dash-best').textContent = `BEST: ${bestSim.venueData.name} (${bestSim.avgMood().toFixed(1)})`;
+    document.getElementById('dash-worst').textContent = `WORST: ${worstSim.venueData.name} (${worstSim.avgMood().toFixed(1)})`;
+    document.getElementById('dash-agents').textContent = `${totalAgents} AGENTS ACTIVE`;
+
+    // Quote feed - show recent dialogue, auto-scroll only if at bottom
+    const qfeed = document.getElementById('dash-quotes');
+    if (this.allDialogue.length > 0) {
+      const recent = this.allDialogue.slice(-15);
+      const lastQ = recent[recent.length - 1]?.text || '';
+      if (qfeed._lastQ !== lastQ) {
+        const atBottom = qfeed.scrollHeight - qfeed.scrollTop - qfeed.clientHeight < 30;
+        qfeed._lastQ = lastQ;
+        qfeed.innerHTML = recent.map(d =>
+          `<div class="dq-line"><span class="dq-venue">[${d.venue}]</span> <span class="dq-text">${d.text}</span></div>`
+        ).join('');
+        if (atBottom) qfeed.scrollTop = qfeed.scrollHeight;
+      }
+    }
+
+    // Insight cards - collect latest from all venues
+    const allIns = [];
+    for (const s of this.sims) {
+      for (const ins of s.insights.slice(-3)) {
+        allIns.push({ ...ins, venue: s.venueData.name });
+      }
+    }
+    allIns.sort((a, b) => b.time - a.time);
+    const topIns = allIns.slice(0, 5);
+    const icEl = document.getElementById('dash-insight-cards');
+    const insKey = topIns.map(i => i.time + i.type).join('');
+    if (icEl._lastKey !== insKey) {
+      icEl._lastKey = insKey;
+      icEl.innerHTML = topIns.map(i =>
+        `<div class="dash-icard"><span class="dic-type">[${i.type}]</span> ${i.venue}: ${i.text}</div>`
+      ).join('');
+    }
+
+    // Cell headers and sparklines
+    for (let i = 0; i < 12; i++) {
+      const sim = this.sims[i];
+      const cell = this.cells[i];
+      cell.querySelector('.ch-name').textContent = sim.venueData.name;
+      const avg = sim.avgMood();
+      const moodEl = cell.querySelector('.ch-mood');
+      moodEl.textContent = avg.toFixed(1);
+      moodEl.style.color = moodColor(avg);
+      cell.querySelector('.ch-count').textContent = 'n:' + sim.agents.length;
+
+      // Sparkline
+      const sparkCanvas = cell.querySelector('.ch-spark canvas');
+      const sctx = sparkCanvas.getContext('2d');
+      sctx.clearRect(0, 0, 50, 14);
+      Renderer.drawSparkline(sctx, sim.moodHistory, 0, 0, 50, 14);
+    }
+  },
+
+  updateDetailPanel() {
+    if (this.detailIndex < 0) return;
+    const sim = this.sims[this.detailIndex];
+    const avg = sim.avgMood();
+    const moodEl = document.getElementById('dh-mood');
+    moodEl.textContent = 'AVG MOOD: ' + avg.toFixed(1);
+    moodEl.style.color = moodColor(avg);
+
+    // Mood breakdown bars
+    let frus = 0, neut = 0, sat = 0, del = 0;
+    for (const a of sim.agents) {
+      if (a.mood <= 3) frus++;
+      else if (a.mood <= 5.5) neut++;
+      else if (a.mood <= 8) sat++;
+      else del++;
+    }
+    const n = sim.agents.length || 1;
+    document.getElementById('bar-frus').style.width = (frus / n * 100) + '%';
+    document.getElementById('bv-frus').textContent = Math.round(frus / n * 100) + '%';
+    document.getElementById('bar-neut').style.width = (neut / n * 100) + '%';
+    document.getElementById('bv-neut').textContent = Math.round(neut / n * 100) + '%';
+    document.getElementById('bar-sat').style.width = (sat / n * 100) + '%';
+    document.getElementById('bv-sat').textContent = Math.round(sat / n * 100) + '%';
+    document.getElementById('bar-del').style.width = (del / n * 100) + '%';
+    document.getElementById('bv-del').textContent = Math.round(del / n * 100) + '%';
+
+    // Dialogue feed - only auto-scroll if user is near bottom
+    const feed = document.getElementById('detail-dialogue');
+    const lines = sim.dialogueLog.slice(-50);
+    const lastLine = lines.length > 0 ? lines[lines.length - 1].text : '';
+    if (!feed._lastLine || feed._lastLine !== lastLine) {
+      const atBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 40;
+      feed._lastLine = lastLine;
+      feed.innerHTML = lines.map(l => `<div class="dd-line">${l.text}</div>`).join('');
+      if (atBottom) feed.scrollTop = feed.scrollHeight;
+    }
+
+    // Insights log
+    const insLog = document.getElementById('detail-insights-log');
+    const ins = sim.insights.slice(-5);
+    insLog.innerHTML = ins.map(i => `<div class="insight-card"><span class="ic-type">[${i.type}]</span> ${i.text}</div>`).join('');
+
+    // Update selected agent card
+    if (this.selectedAgent) {
+      this.showAgentCard(this.selectedAgent,
+        document.getElementById('agent-card').offsetLeft + document.getElementById('detail-canvas-wrap').getBoundingClientRect().left,
+        document.getElementById('agent-card').offsetTop + document.getElementById('detail-canvas-wrap').getBoundingClientRect().top);
+    }
+  },
+
+  render() {
+    if (this.state === 'grid') {
+      for (let i = 0; i < 12; i++) {
+        const ctx = this.ctxs[i];
+        if (!ctx) continue;
+        const c = this.canvases[i];
+        Renderer.drawGridCell(ctx, this.sims[i], c.width, c.height);
+      }
+      this.updateDashboard();
+    } else if (this.state === 'detail' && this.detailIndex >= 0) {
+      const dc = document.getElementById('detail-canvas');
+      const dctx = dc.getContext('2d');
+      const sim = this.sims[this.detailIndex];
+      Renderer.drawDetailView(dctx, sim, dc.width, dc.height, this.cam, sim.mapData);
+      this.updateDetailPanel();
+    }
+  },
+
+  loop() {
+    if (!this.running) return;
+    const now = performance.now();
+
+    // Tick simulation at fixed rate
+    if (now - this.lastTick >= TICK_MS) {
+      this.tick();
+      this.lastTick = now;
+    }
+
+    this.render();
+    requestAnimationFrame(() => this.loop());
+  }
+};
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => App.init());
+window.addEventListener('resize', () => {
+  if (App.state === 'grid') App.resizeGridCanvases();
+  if (App.state === 'detail') {
+    const dc = document.getElementById('detail-canvas');
+    const rect = dc.getBoundingClientRect();
+    dc.width = Math.floor(rect.width);
+    dc.height = Math.floor(rect.height);
+  }
+});
+</script>
+</body>
+</html>
